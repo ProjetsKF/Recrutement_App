@@ -1,0 +1,54 @@
+﻿#contenu_glob {
+    background-color:white;
+    width:80%
+}
+
+fieldset{
+    border-radius: 10px 10px 10px 10px;
+	border:solid #666 2px;
+}
+
+#prnt{
+	text-align:center;
+    border-radius: 10px 10px 10px 10px;
+	border:solid 1px #333333;
+	cursor:pointer;
+	height:30px; 
+    width:120px;
+}
+
+.part1{
+	border:1px dotted #000099;
+    margin-top:-5px;
+}
+.part2{
+	border:1px dotted #000099;
+	padding:0px;
+	min-height:10px;
+    margin-top:-2px;
+    height:10px;
+}
+
+.part3{
+	border:1px dotted #000099;
+	padding:0px;
+	min-height:10px;
+}
+
+p {
+    margin-top:-10px;
+}
+
+h4 {
+    margin-top:0px;
+}
+
+#footer{
+	margin-top:10px;
+	text-align:center;
+	border: 1px solid #999;
+	width:83%;
+	height:35px;
+	font-size:15px;
+    border-radius: 10px 10px 10px 10px;
+}
