@@ -52,6 +52,29 @@ if ($application['user_id'] != $_SESSION['user_id']) {
     header('Location: applicants.php');
     exit;
 }
+
+$success_message = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['new_status'])) {
+
+    $new_status = $_POST['new_status'];
+
+    $update = $pdo->prepare("
+        UPDATE job_applications
+        SET status = :status, modified = NOW()
+        WHERE id = :id
+    ");
+
+    $update->execute([
+        ':status' => $new_status,
+        ':id'     => $application_id
+    ]);
+
+    $success_message = "Statut mis à jour avec succès.";
+    
+    $application['status'] = $new_status;
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -141,6 +164,68 @@ if ($application['user_id'] != $_SESSION['user_id']) {
         </tbody>
 
     </table>
+    <?php if (!empty($success_message)) : ?>
+    <div class="card-panel green lighten-4 green-text text-darken-4">
+        <?= $success_message ?>
+    </div>
+<?php endif; ?>
+
+
+    <?php
+$current = $application['status'];
+
+$steps = [
+    'submitted' => 'Submitted',
+    'reviewing' => 'Reviewing',
+    'accepted'  => 'Accepted',
+    'rejected'  => 'Rejected'
+];
+
+function isCompleted($step, $current) {
+    $order = ['submitted', 'reviewing', 'accepted', 'rejected'];
+    return array_search($step, $order) < array_search($current, $order);
+}
+?>
+
+<div style="margin-top:30px; text-align:center;">
+
+    <form method="POST" style="display:inline-block;">
+
+        <div class="input-field" style="min-width:250px; display:inline-block;">
+           <?php $current = $application['status']; ?>
+
+            <select name="new_status" required>
+                <option value="" disabled selected>Changer le statut</option>
+
+                <?php if ($current !== 'submitted'): ?>
+                    <option value="submitted">Submitted</option>
+                <?php endif; ?>
+
+                <?php if ($current !== 'reviewing'): ?>
+                    <option value="reviewing">Reviewing</option>
+                <?php endif; ?>
+
+                <?php if ($current !== 'accepted'): ?>
+                    <option value="accepted">Accepted</option>
+                <?php endif; ?>
+
+                <?php if ($current !== 'rejected'): ?>
+                    <option value="rejected">Rejected</option>
+                <?php endif; ?>
+            </select>
+
+        </div>
+
+        <button type="submit" class="btn teal" style="margin-left:20px;">
+            <i class="material-icons left">save</i>
+            Mettre à jour
+        </button>
+
+    </form>
+
+</div>
+
+
 
 </div>
 
@@ -148,5 +233,12 @@ if ($application['user_id'] != $_SESSION['user_id']) {
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    var elems = document.querySelectorAll('select');
+    M.FormSelect.init(elems);
+});
+</script>
+
 </body>
 </html>

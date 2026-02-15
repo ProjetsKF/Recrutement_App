@@ -92,6 +92,8 @@ $applications = $stmt->fetchAll();
                     <th>Contrat</th>
                     <th>Statut</th>
                     <th>Date de candidature</th>
+                    <th>Actions</th>
+
                 </tr>
             </thead>
             <tbody>
@@ -118,6 +120,38 @@ $applications = $stmt->fetchAll();
                             </span>
                         </td>
 <td><?= htmlspecialchars($app['applied_at'] ) ?></td>
+                <td>
+
+                <?php if ($app['status'] === 'draft') : ?>
+
+                    <!-- Modifier -->
+                    <a href="edit_application.php?id=<?= (int)$app['id'] ?>"
+                       class="btn-small blue">
+                        <i class="material-icons">edit</i>
+                    </a>
+
+                    <!-- Envoyer -->
+                    <a href="submit_application.php?id=<?= (int)$app['id'] ?>"
+                       class="btn-small green"
+                       onclick="return confirm('Envoyer cette candidature ?');">
+                        <i class="material-icons">send</i>
+                    </a>
+
+                    <!-- Supprimer -->
+                    <a href="delete_application.php?id=<?= (int)$app['id'] ?>"
+                       class="btn-small red"
+                       onclick="return confirm('Supprimer ce draft ?');">
+                        <i class="material-icons">delete</i>
+                    </a>
+
+                <?php else : ?>
+
+                    <span class="grey-text">Déjà envoyée</span>
+
+                <?php endif; ?>
+
+                </td>
+
                     </tr>
                 <?php endforeach; ?>
             </tbody>

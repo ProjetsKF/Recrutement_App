@@ -8,7 +8,22 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 2) {
     exit;
 }
 
-/* Récupérer toutes les offres du recruteur connecté */
+/* Pagination */
+$limit = 3;
+$page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$offset = ($page - 1) * $limit;
+
+/* Compter le total des offres */
+$countSql = "SELECT COUNT(*) 
+             FROM job_offers
+             WHERE user_id = :user_id";
+
+$countStmt = $pdo->prepare($countSql);
+$countStmt->execute([':user_id' => $_SESSION['user_id']]);
+$totalRecords = $countStmt->fetchColumn();
+$totalPages = ceil($totalRecords / $limit);
+
+/* Récupérer les offres paginées */
 $sql = "SELECT 
             id,
             company_name,
@@ -20,15 +35,16 @@ $sql = "SELECT
             expiration_date
         FROM job_offers
         WHERE user_id = :user_id
-        ORDER BY created DESC";
-
+        ORDER BY created DESC
+        LIMIT :limit OFFSET :offset";
 
 $stmt = $pdo->prepare($sql);
-$stmt->execute([
-    ':user_id' => $_SESSION['user_id']
-]);
+$stmt->bindValue(':user_id', $_SESSION['user_id'], PDO::PARAM_INT);
+$stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->execute();
 
-$offers = $stmt->fetchAll();
+$offers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 
@@ -151,6 +167,24 @@ $offers = $stmt->fetchAll();
                 <?php endforeach; ?>
             </tbody>
         </table>
+
+<div class="center-align" style="margin-top:30px;">
+    <ul class="pagination">
+
+        <?php for ($i = 1; $i <= $totalPages; $i++) : ?>
+            <li class="<?= $i == $page ? 'active teal' : 'waves-effect' ?>">
+                <a href="?page=<?= $i ?>"><?= $i ?></a>
+            </li>
+        <?php endfor; ?>
+
+        <?php if ($page < $totalPages) : ?>
+            <li class="waves-effect">
+                <a href="?page=<?= $page + 1 ?>">Suivant →</a>
+            </li>
+        <?php endif; ?>
+
+    </ul>
+</div>
 
     <?php else : ?>
 

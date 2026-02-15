@@ -86,17 +86,6 @@ if ($offer['user_id'] != $_SESSION['user_id']) {
                         <th><i class="material-icons teal-text">business</i> Entreprise</th>
                         <td><?= htmlspecialchars($offer['company_name']) ?></td>
                     </tr>
-
-                    <tr>
-                        <th><i class="material-icons teal-text">work</i> Titre</th>
-                        <td><?= htmlspecialchars($offer['title']) ?></td>
-                    </tr>
-
-                    <tr>
-                        <th><i class="material-icons teal-text">description</i> Description</th>
-                        <td><?= nl2br(htmlspecialchars($offer['description'])) ?></td>
-                    </tr>
-
                     <tr>
                         <th><i class="material-icons teal-text">badge</i> Type de contrat</th>
                         <td><?= htmlspecialchars($offer['contract_type']) ?></td>
@@ -106,8 +95,7 @@ if ($offer['user_id'] != $_SESSION['user_id']) {
                         <th><i class="material-icons teal-text">location_on</i> Lieu</th>
                         <td><?= htmlspecialchars($offer['location']) ?></td>
                     </tr>
-
-                    <tr>
+                     <tr>
                         <th><i class="material-icons teal-text">info</i> Statut</th>
                         <td>
                             <span class="chip 
@@ -127,6 +115,16 @@ if ($offer['user_id'] != $_SESSION['user_id']) {
                     <tr>
                         <th><i class="material-icons teal-text">schedule</i> Date expiration</th>
                         <td><?= htmlspecialchars($offer['expiration_date']) ?></td>
+                    </tr>
+
+                    <tr>
+                        <th><i class="material-icons teal-text">work</i> Titre</th>
+                        <td><?= htmlspecialchars($offer['title']) ?></td>
+                    </tr>
+
+                    <tr>
+                        <th><i class="material-icons teal-text">description</i> Description</th>
+                        <td><?= nl2br(htmlspecialchars($offer['description'])) ?></td>
                     </tr>
 
                 </tbody>

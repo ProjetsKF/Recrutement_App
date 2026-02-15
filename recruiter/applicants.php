@@ -8,7 +8,25 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 2) {
     exit;
 }
 
-/* Récupérer les candidatures (hors draft) */
+/* Pagination */
+$limit = 3;
+$page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
+$offset = ($page - 1) * $limit;
+
+/* Compter le total des candidatures */
+$countSql = "SELECT COUNT(*) 
+             FROM job_applications ja
+             INNER JOIN job_offers jo 
+                 ON ja.job_offer_id = jo.id
+             WHERE jo.user_id = :user_id
+             AND ja.status != 'draft'";
+
+$countStmt = $pdo->prepare($countSql);
+$countStmt->execute([':user_id' => $_SESSION['user_id']]);
+$totalRecords = $countStmt->fetchColumn();
+$totalPages = ceil($totalRecords / $limit);
+
+/* Récupérer les candidatures paginées */
 $sql = "SELECT 
             ja.id,
             ja.status,
@@ -23,16 +41,17 @@ $sql = "SELECT
             ON ja.job_offer_id = jo.id
         WHERE jo.user_id = :user_id
         AND ja.status != 'draft'
-        ORDER BY ja.applied_at DESC";
+        ORDER BY ja.applied_at DESC
+        LIMIT :limit OFFSET :offset";
 
 $stmt = $pdo->prepare($sql);
-$stmt->execute([
-    ':user_id' => $_SESSION['user_id']
-]);
+$stmt->bindValue(':user_id', $_SESSION['user_id'], PDO::PARAM_INT);
+$stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+$stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+$stmt->execute();
 
 $applications = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
-
 
 
 <!DOCTYPE html>
@@ -91,7 +110,27 @@ $applications = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 <?php endforeach; ?>
             </tbody>
+
+
         </table>
+
+         <div class="center-align" style="margin-top:30px;">
+                <ul class="pagination">
+
+                    <?php for ($i = 1; $i <= $totalPages; $i++) : ?>
+                        <li class="<?= $i == $page ? 'active teal' : 'waves-effect' ?>">
+                            <a href="?page=<?= $i ?>"><?= $i ?></a>
+                        </li>
+                    <?php endfor; ?>
+
+                    <?php if ($page < $totalPages) : ?>
+                        <li class="waves-effect">
+                            <a href="?page=<?= $page + 1 ?>">Suivant →</a>
+                        </li>
+                    <?php endif; ?>
+
+                </ul>
+            </div>
 
     <?php else : ?>
 
