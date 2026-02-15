@@ -13,24 +13,26 @@ $message_type = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $title         = trim($_POST['title'] );
-    $description   = trim($_POST['description'] );
-    $contract_type = trim($_POST['contract_type'] );
-    $location      = trim($_POST['location'] );
-    $expiration    = $_POST['expiration_date'] ;
+    $company_name  = trim($_POST['company_name']);
+    $title         = trim($_POST['title']);
+    $description   = trim($_POST['description']);
+    $contract_type = trim($_POST['contract_type']);
+    $location      = trim($_POST['location']);
+    $expiration    = $_POST['expiration_date'];
 
-    if ($title && $description && $contract_type && $location && $expiration) {
+    if ($company_name && $title && $description && $contract_type && $location && $expiration) {
 
         $sql = "INSERT INTO job_offers
-                (user_id, title, description, contract_type, location, status,
+                (user_id, company_name, title, description, contract_type, location, status,
                  published_date, expiration_date, created)
                 VALUES
-                (:user_id, :title, :description, :contract_type, :location,
+                (:user_id, :company_name, :title, :description, :contract_type, :location,
                  'active', CURDATE(), :expiration_date, NOW())";
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute([
             ':user_id'         => $_SESSION['user_id'],
+            ':company_name'    => $company_name,
             ':title'           => $title,
             ':description'     => $description,
             ':contract_type'   => $contract_type,
@@ -47,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
+
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -94,6 +97,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="post">
+
+        <div class="input-field">
+            <input type="text" name="company_name" required>
+            <label>Nom de l'entreprise</label>
+        </div>
 
         <div class="input-field">
             <input id="title" name="title" type="text" required>

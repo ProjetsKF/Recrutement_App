@@ -10,29 +10,76 @@
 
     <!-- Google Icons -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link rel="icon" href="assets/images/mon_logo.ico" type="image">
+
+    <link rel="icon" href="assets/images/mon_logo.ico" type="image/x-icon">
 
     <style>
         body {
-            display: flex;
+            margin: 0;
+            padding: 0;
             min-height: 100vh;
+            overflow: hidden;
+            display: flex;
             align-items: center;
             justify-content: center;
+        }
+
+        /* Vidéo en arrière-plan */
+video {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+}
+
+/* Contenu centré sans fond sombre */
+.overlay {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+
+
+        h3 {
+            color: white;
+            font-weight: 300;
+            letter-spacing: 2px;
+        }
+
+        .btn-large {
+            border-radius: 30px;
         }
     </style>
 </head>
 <body>
 
-<div class="center-align">
-    <h3>APPLICATION WEB DE GESTION DES CANDIDATURES </h3>
+<!-- Vidéo Background -->
+<video autoplay muted loop playsinline>
+    <source src="assets/images/ind1.mp4" type="video/mp4">
+    Votre navigateur ne supporte pas la vidéo HTML5.
+</video>
 
-    <br>
+<div class="overlay">
+    <div class="center-align">
+        <h3>APPLICATION WEB DE GESTION DES CANDIDATURES</h3>
 
-    <a href="login.php"
-       class="btn-large waves-effect waves-light teal">
-        Démarrer
-        <i class="material-icons right">arrow_forward</i>
-    </a>
+        <br><br>
+
+        <a href="login.php"
+           class="btn-large waves-effect waves-light teal">
+            Démarrer
+            <i class="material-icons right">arrow_forward</i>
+        </a>
+    </div>
 </div>
 
 <!-- Materialize JS -->

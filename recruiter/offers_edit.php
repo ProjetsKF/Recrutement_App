@@ -18,8 +18,8 @@ $offer_id = (int) $_GET['id'];
 $message = '';
 $message_type = '';
 
-/* Récupérer l’offre à modifier (sécurité : appartient au recruteur) */
-$sql = "SELECT id, title, description, contract_type, location, expiration_date
+/* Récupérer l’offre à modifier */
+$sql = "SELECT id, company_name, title, description, contract_type, location, expiration_date
         FROM job_offers
         WHERE id = :id AND user_id = :user_id
         LIMIT 1";
@@ -30,7 +30,7 @@ $stmt->execute([
     ':user_id' => $_SESSION['user_id']
 ]);
 
-$offer = $stmt->fetch();
+$offer = $stmt->fetch(PDO::FETCH_ASSOC);
 
 /* Si l’offre n’existe pas */
 if (!$offer) {
@@ -41,15 +41,17 @@ if (!$offer) {
 /* Traitement du formulaire */
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-    $title         = trim($_POST['title'] );
-    $description   = trim($_POST['description'] );
-    $contract_type = trim($_POST['contract_type'] );
-    $location      = trim($_POST['location'] );
-    $expiration    = $_POST['expiration_date'] ;
+    $company_name  = trim($_POST['company_name']);
+    $title         = trim($_POST['title']);
+    $description   = trim($_POST['description']);
+    $contract_type = trim($_POST['contract_type']);
+    $location      = trim($_POST['location']);
+    $expiration    = $_POST['expiration_date'];
 
-    if ($title && $description && $contract_type && $location && $expiration) {
+    if ($company_name && $title && $description && $contract_type && $location && $expiration) {
 
         $updateSql = "UPDATE job_offers SET
+                        company_name = :company_name,
                         title = :title,
                         description = :description,
                         contract_type = :contract_type,
@@ -60,6 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $updateStmt = $pdo->prepare($updateSql);
         $updateStmt->execute([
+            ':company_name'    => $company_name,
             ':title'           => $title,
             ':description'     => $description,
             ':contract_type'   => $contract_type,
@@ -77,7 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':id' => $offer_id,
             ':user_id' => $_SESSION['user_id']
         ]);
-        $offer = $stmt->fetch();
+        $offer = $stmt->fetch(PDO::FETCH_ASSOC);
 
     } else {
         $message = "Tous les champs sont obligatoires.";
@@ -85,7 +88,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-
 
 <!DOCTYPE html>
 <html lang="fr">
@@ -130,6 +132,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="post">
+
+        <div class="input-field">
+            <input type="text" 
+                   name="company_name"
+                   id="company_name"
+                   value="<?= htmlspecialchars($offer['company_name']) ?>" 
+                   required>
+
+            <label for="company_name" class="active">
+                Nom de l'entreprise
+            </label>
+        </div>
 
         <div class="input-field">
             <input id="title" name="title" type="text" value="<?= htmlspecialchars($offer['title']) ?>" required>

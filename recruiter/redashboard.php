@@ -11,6 +11,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 2) {
 /* Récupérer toutes les offres du recruteur connecté */
 $sql = "SELECT 
             id,
+            company_name,
             title,
             contract_type,
             location,
@@ -20,6 +21,7 @@ $sql = "SELECT
         FROM job_offers
         WHERE user_id = :user_id
         ORDER BY created DESC";
+
 
 $stmt = $pdo->prepare($sql);
 $stmt->execute([
@@ -36,11 +38,12 @@ $offers = $stmt->fetchAll();
     <meta charset="UTF-8">
     <title>Dashboard Recruteur</title>
 
-    <link rel="stylesheet"
+   <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link rel="icon" href="../assets/images/mon_logo.ico" type="image">
     <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="icon" href="../assets/images/mon_logo.ico" type="image">
+
 </head>
 <body>
 
@@ -75,7 +78,7 @@ $offers = $stmt->fetchAll();
                     <span class="card-title">
                         <i class="material-icons left"></i> Candidatures
                     </span>
-                    <a href="#">Consulter les candidatures reçues.</a>
+                    <a href="applicants.php">Consulter les candidatures reçues.</a>
                    
                 </div>
             </div>
@@ -90,6 +93,7 @@ $offers = $stmt->fetchAll();
         <table class="highlight responsive-table">
             <thead>
                 <tr>
+                    <th>Entreprise</th>
                     <th>Titre</th>
                     <th>Contrat</th>
                     <th>Lieu</th>
@@ -103,6 +107,10 @@ $offers = $stmt->fetchAll();
             <tbody>
                 <?php foreach ($offers as $offer) : ?>
                     <tr>
+                        <td>
+                            <strong><?= htmlspecialchars($offer['company_name']) ?></strong><br>
+                            <small class="grey-text"><?= htmlspecialchars($offer['title']) ?></small>
+                        </td>
                         <td><?= htmlspecialchars($offer['title']) ?></td>
                         <td><?= htmlspecialchars($offer['contract_type']) ?></td>
                         <td><?= htmlspecialchars($offer['location']) ?></td>
@@ -117,16 +125,28 @@ $offers = $stmt->fetchAll();
                         <td><?= htmlspecialchars($offer['published_date']) ?></td>
                         <td><?= htmlspecialchars($offer['expiration_date']) ?></td>
                         <td>
-                            <a href="../recruiter/offers_edit.php?id=<?= $offer['id'] ?>"
-                               class="blue-text">
-                                <i class="material-icons">Modifier</i>
-                            </a>
-                            <a href="../recruiter/offers_delete.php?id=<?= $offer['id'] ?>"
-                               class="red-text"
-                               onclick="return confirm('Supprimer cette offre ?');">
-                                <i class="material-icons">Supprimer</i>
-                            </a>
-                        </td>
+
+                        <!-- Modifier -->
+                        <a href="../recruiter/offers_edit.php?id=<?= (int)$offer['id'] ?>"
+                           class="blue-text">
+                            <i class="material-icons">edit</i>
+                        </a>
+
+                        <!-- Supprimer -->
+                        <a href="../recruiter/offers_delete.php?id=<?= (int)$offer['id'] ?>"
+                           class="red-text"
+                           onclick="return confirm('Supprimer cette offre ?');">
+                            <i class="material-icons">delete</i>
+                        </a>
+
+                        <!-- Voir l'offre complète -->
+                        <a href="../recruiter/offer_view.php?id=<?= (int)$offer['id'] ?>"
+                           class="green-text">
+                            <i class="material-icons">visibility</i>
+                        </a>
+
+                    </td>
+
                     </tr>
                 <?php endforeach; ?>
             </tbody>
