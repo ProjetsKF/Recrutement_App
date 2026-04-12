@@ -58,6 +58,27 @@ video {
         .btn-large {
             border-radius: 30px;
         }
+
+        .footer-fixed {
+    position: fixed;
+    bottom: 20px;
+    left: 0;
+    width: 100%;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+
+    color: rgba(255, 255, 255, 0.8) !important;
+    font-size: 14px;
+    letter-spacing: 1px;
+
+    z-index: 999;
+
+    text-shadow: 0 2px 10px rgba(0,0,0,0.7);
+}
     </style>
 </head>
 <body>
@@ -81,9 +102,17 @@ video {
         </a>
     </div>
 </div>
+<footer class="footer-fixed">
+    Application de gestion de recrutement PFG ASSURE SERVICES SARL
+    &copy; <span id="year"></span>
+</footer>
+
 
 <!-- Materialize JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 
+<script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+</script>
 </body>
 </html>

@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 2) {
 }
 
 /* Pagination */
-$limit = 3;
+$limit = 25;
 $page = isset($_GET['page']) && is_numeric($_GET['page']) ? (int)$_GET['page'] : 1;
 $offset = ($page - 1) * $limit;
 
@@ -57,49 +57,165 @@ $offers = $stmt->fetchAll(PDO::FETCH_ASSOC);
    <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="icon" href="../assets/images/mon_logo.ico" type="image">
+<style> 
+/* NAVBAR PROPRE */
+nav {
+    box-shadow: none !important;
+    border: none !important;
+}
+
+/* WRAPPER NAV (IMPORTANT) */
+.nav-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* LOGO */
+.logo-container {
+    display: flex;
+    align-items: center;
+    height: 100%;
+}
+
+/* IMAGE LOGO */
+.logo-container img {
+    height: 70px;
+    width: auto;
+}
+
+/* FORCER POSITION LOGO (Materialize override) */
+nav .brand-logo {
+    position: relative !important;
+    left: 0 !important;
+    transform: none !important;
+}
+
+/* USER (droite) */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}
+
+/* MENU DROITE */
+nav ul.right {
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+/* ================= MOBILE ================= */
+@media (max-width: 600px) {
+
+    /* Navbar compacte */
+    nav {
+        height: 56px;
+    }
+
+    .nav-wrapper {
+        padding: 0 10px;
+    }
+
+    /* Logo plus petit */
+    .logo-container img {
+        height: 30px;
+    }
+
+    /* Texte utilisateur */
+    .user-info {
+        font-size: 13px;
+        gap: 4px;
+    }
+
+    /* Empêcher débordement nom */
+    .user-info span {
+        max-width: 100px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* Correction ul */
+    nav ul.right {
+        position: relative;
+        top: 0;
+    }
+}
+
+</style>
 
 </head>
 <body>
 
 <nav class="teal">
     <div class="nav-wrapper container">
-        <span class="brand-logo">Recruteur</span>
+
+        <!-- Logo -->
+        <a href="#" class="brand-logo logo-container">
+            <img src="/Recrutement_App/assets/images/LOGO-PNG-1.png" alt="Logo">
+        </a>
+
+        <!-- Partie droite -->
         <ul class="right">
-            <li><?= htmlspecialchars($_SESSION['full_name']) ?></li>
-            <li><a href="../logout.php"><i class="material-icons">logout</i></a></li>
+
+            <li>
+                <a href="#" class="user-info">
+                    <i class="material-icons">account_circle</i>
+                    <?= htmlspecialchars($_SESSION['full_name']) ?>
+                </a>
+            </li>
+
+            <li>
+                <a href="../logout.php">
+                    <i class="material-icons">logout</i>
+                </a>
+            </li>
+
         </ul>
+
     </div>
 </nav>
 
 <div class="container" style="margin-top:40px;">
     <h4>Tableau de bord Recruteur</h4>
 
-    <div class="row">
-        <div class="col s12 m6">
-            <div class="card">
-                <div class="card-content">
-                    <span class="card-title">
-                        <i class="material-icons left"></i> Offres
-                    </span>
-                    <a href="offers_create.php">Créer et gérer les offres d’emploi.</a>
-                </div>
-            </div>
-        </div>
+  <div class="row">
 
-        <div class="col s12 m6">
-            <div class="card">
-                <div class="card-content">
-                    <span class="card-title">
-                        <i class="material-icons left"></i> Candidatures
-                    </span>
-                    <a href="applicants.php">Consulter les candidatures reçues.</a>
-                   
-                </div>
+    <!-- OFFRES -->
+    <div class="col s12 m6">
+        <div class="card">
+            <div class="card-content">
+                <span class="card-title">
+                    <i class="material-icons left teal-text">work</i>
+                    Offres
+                </span>
+                <a href="offers_create.php">
+                    Créer et gérer les offres d’emploi.
+                </a>
             </div>
         </div>
     </div>
+
+    <!-- CANDIDATURES -->
+    <div class="col s12 m6">
+        <div class="card">
+            <div class="card-content">
+                <span class="card-title">
+                    <i class="material-icons left teal-text">groups</i>
+                    Candidatures
+                </span>
+                <a href="applicants.php">
+                    Consulter les candidatures reçues.
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
     <div class="section">
 
     <h5>Mes offres d’emploi</h5>
