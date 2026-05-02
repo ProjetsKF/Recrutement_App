@@ -242,7 +242,9 @@ body {
 
             <div class="card">
                 <div class="card-content">
-                    <span class="card-title center-align">Créer un compte</span>
+                    <span class="card-title center-align" style="color:#3b82f6;">
+    Créer un compte
+</span>
 
                     <?php if (!empty($message)) : ?>
     <div class="card-panel 
@@ -324,12 +326,18 @@ body {
                                     <?php else : ?>
 
                                         <!-- Bouton S’INSCRIRE -->
-                                        <button type="submit" class="btn waves-effect waves-light teal">
+                                       <button type="submit" class="btn waves-effect waves-light" style="background:#0f3d91;color:#fff;border-radius:6px;" onmouseover="this.style.background='#14b8a6'" onmouseout="this.style.background='#0f3d91'">
                                             S’inscrire
-                                            <i class="material-icons right">send</i>
+                                            <i class="material-icons right" style="color:#fff;">send</i>
                                         </button>
-
-                                    <?php endif; ?>
+                                        <?php endif; ?>
+                                        
+                                <div style="margin-top:15px;">
+                                    <span style="color:#e5e7eb;">Avez-vous déjà un compte ?</span>
+                                    <a href="login.php" style="color:#3b82f6;font-weight:500;margin-left:5px;text-decoration:none;" onmouseover="this.style.color='#14b8a6'" onmouseout="this.style.color='#3b82f6'">
+                                Se connecter
+                            </a>
+                                </div>
 
                         </div>
 

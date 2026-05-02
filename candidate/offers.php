@@ -105,6 +105,7 @@ $compteur = $offset;
 
 <link rel="stylesheet"
 href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 <link rel="stylesheet" href="../assets/css/style.css">
 <link rel="icon" href="../assets/images/mon_logo.ico">
@@ -196,6 +197,37 @@ nav ul.right {
     }
 }
 
+/* INPUT NORMAL */
+#search {
+    border-bottom: 2px solid #cbd5f5 !important;
+}
+
+/* INPUT FOCUS */
+#search:focus {
+    border-bottom: 2px solid #3b82f6 !important;
+    box-shadow: 0 1px 0 0 #3b82f6 !important;
+}
+
+/* LABEL */
+.input-field input:focus + label {
+    color: #3b82f6 !important;
+}
+
+/* LABEL ACTIF */
+.input-field label.active {
+    color: #3b82f6 !important;
+}
+
+/* ICONE */
+.input-field .prefix {
+    color: #3b82f6 !important;
+}
+
+/* ICONE FOCUS */
+.input-field .prefix.active {
+    color: #0f3d91 !important;
+}
+
 </style>
 
 
@@ -204,32 +236,11 @@ nav ul.right {
 <body>
 
 <!-- NAVBAR -->
-<nav class="teal">
-<div class="nav-wrapper container">
+<?php include '../headerCa.php'; ?>
 
-<a href="cadashboard.php" class="brand-logo logo-container">
-    <img src="/Recrutement_App/assets/images/LOGO-PNG-1.png">
-</a>
 
-<ul class="right">
-<li>
-    <a href="#" class="user-info">
-        <i class="material-icons">account_circle</i>
-        <?= htmlspecialchars($_SESSION['full_name']) ?>
-    </a>
-</li>
 
-<li>
-    <a href="../logout.php">
-        <i class="material-icons">logout</i>
-    </a>
-</li>
-</ul>
-
-</div>
-</nav>
-
-<div class="container" style="margin-top:40px;">
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
 <h4>Offres disponibles</h4>
 
 <?php if (count($offers) > 0) : ?>
@@ -332,10 +343,13 @@ $app = $stmtCheck->fetch();
 
     <?php else: ?>
 
-        <a href="apply.php?id=<?= (int)$offer['id'] ?>"
-           class="btn-small teal"
-           onclick="return confirm('Voulez-vous vraiment postuler à cette offre ?');">
-            <i class="material-icons left">send</i>
+       <a href="apply.php?id=<?= (int)$offer['id'] ?>" 
+           class="btn-small"
+           style="background:#0f3d91;color:#fff;border-radius:6px;"
+           onclick="return confirm('Voulez-vous vraiment postuler à cette offre ?');"
+           onmouseover="this.style.background='#14b8a6'"
+           onmouseout="this.style.background='#0f3d91'">
+            <i class="material-icons left" style="color:#fff;">send</i>
             Postuler
         </a>
 
@@ -355,34 +369,40 @@ $app = $stmtCheck->fetch();
 <div class="center" style="margin-top:30px;">
     <ul class="pagination">
 
-        <!-- Précédent -->
-        <?php if ($page > 1): ?>
-            <li class="waves-effect">
-                <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>">
-                    <i class="material-icons">chevron_left</i>
-                </a>
-            </li>
-        <?php endif; ?>
+    <!-- Précédent -->
+    <?php if ($page > 1): ?>
+        <li class="waves-effect">
+            <a href="?page=<?= $page - 1 ?>&search=<?= urlencode($search) ?>" style="color:#0f3d91;">
+                <i class="material-icons">chevron_left</i>
+            </a>
+        </li>
+    <?php endif; ?>
 
-        <!-- Numéros -->
-        <?php for ($i = 1; $i <= $totalPages; $i++): ?>
-            <li class="<?= $i == $page ? 'active teal white-text' : 'waves-effect' ?>">
-                <a href="?page=<?= $i ?>&search=<?= urlencode($search) ?>">
-                    <?= $i ?>
-                </a>
-            </li>
-        <?php endfor; ?>
+    <!-- Numéros -->
+    <?php for ($i = 1; $i <= $totalPages; $i++): ?>
+        <li class="<?= $i == $page ? 'active' : 'waves-effect' ?>"
+            style="<?= $i == $page ? 'background:#0f3d91;border-radius:6px;' : '' ?>">
+            
+            <a href="?page=<?= $i ?>&search=<?= urlencode($search) ?>"
+               style="<?= $i == $page ? 'color:#fff;' : 'color:#0f3d91;' ?>"
+               onmouseover="this.style.color='#14b8a6'"
+               onmouseout="this.style.color='<?= $i == $page ? '#fff' : '#0f3d91' ?>'">
+                <?= $i ?>
+            </a>
 
-        <!-- Suivant -->
-        <?php if ($page < $totalPages): ?>
-            <li class="waves-effect">
-                <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>">
-                    <i class="material-icons">chevron_right</i>
-                </a>
-            </li>
-        <?php endif; ?>
+        </li>
+    <?php endfor; ?>
 
-    </ul>
+    <!-- Suivant -->
+    <?php if ($page < $totalPages): ?>
+        <li class="waves-effect">
+            <a href="?page=<?= $page + 1 ?>&search=<?= urlencode($search) ?>" style="color:#0f3d91;">
+                <i class="material-icons">chevron_right</i>
+            </a>
+        </li>
+    <?php endif; ?>
+
+</ul>
 </div>
 
 <?php endif; ?>
@@ -396,6 +416,11 @@ Aucune offre disponible.
 
 <?php endif; ?>
 
+</div>
+
+<br><br>
+<div class="my-footer">
+    <?php include '../footer.php'; ?>
 </div>
 
 </body>

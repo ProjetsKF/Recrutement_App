@@ -56,26 +56,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="icon" href="../assets/images/mon_logo.ico" type="image">
 </head>
 <body>
 
-<nav class="teal">
-   <div class="nav-wrapper container">
-       <a href="redashboard.php" class="brand-logo">Admin</a>
-        <ul class="right">
-            <li><?= htmlspecialchars($_SESSION['full_name']) ?></li>
-            <li><a href="../logout.php"><i class="material-icons">logout</i></a></li>
-        </ul>
-    </div>
-    </div>
-</nav>
+<?php include '../headerRec.php'; ?>
 
-<div class="container" style="margin-top:40px;">
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
 
-    <h4>Créer une offre d’emploi</h4>
+   <h4 style="display:flex;align-items:center;gap:10px;color:#3b82f6;">
+    <i class="material-icons">add</i>
+    Créer une offre d’emploi
+</h4>
 
     <!-- Message -->
     <?php if (!empty($message)) : ?>
@@ -122,21 +117,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </div>
 
         <div class="center-align">
-            <button class="btn waves-effect waves-light teal" type="submit">
-                Publier l’offre
-                <i class="material-icons right"></i>
-            </button>
+          <button class="btn waves-effect waves-light" type="submit" style="background:#0f3d91;color:#fff;border-radius:6px;" onmouseover="this.style.background='#14b8a6'" onmouseout="this.style.background='#0f3d91'">Publier l’offre <i class="material-icons right" style="color:#fff;">send</i>
+          </button>
         </div>
 
     </form>
 
+
 </div>
-<div class="center-align" style="margin-top:10px">
-            <a href="dashboard.php" class="btn waves-effect waves-purple black-text purple" type="submit">
-                Retour
-                <i class="material-icons right"></i>
-            </a>
-        </div>
+
+
+
+
+<br><br><br><br>
+    <?php include '../footer.php'; ?>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 </body>

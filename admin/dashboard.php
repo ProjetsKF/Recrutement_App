@@ -46,73 +46,71 @@ $compteur=0;
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="icon" href="../assets/images/mon_logo.ico" type="image">
 </head>
 <body>
 
-<nav class="teal">
-    <div class="nav-wrapper container">
-        <span class="brand-logo">Admin</span>
-        <ul class="right">
-            <li><?= htmlspecialchars($_SESSION['full_name']) ?></li>
-            <li><a href="../logout.php"><i class="material-icons">logout</i></a></li>
-        </ul>
-    </div>
-</nav>
+<?php include '../headerRec.php'; ?>
 
-<div class="container" style="margin-top:40px;">
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
     <h4>Tableau de bord Administrateur</h4>
      <div class="row">
         <div class="col s12 m6">
             <div class="card">
                 <div class="card-content">
-                    <span class="card-title">
-                        <i class="material-icons left"></i> Offres
-                    </span>
-                    <a href="offres.php">Créer et gérer les offres d’emploi.</a>
-                </div>
+                <span class="card-title">
+                    <i class="material-icons left" style="color:#3b82f6;">work</i>
+                    Offres
+                </span>
+                <a href="offres.php" style="color:#3b82f6;">Créer et gérer les offres d’emploi.</a>
+            </div>
             </div>
         </div>
 
-        <div class="col s12 m6">
-            <div class="card">
-                <div class="card-content">
-                    <span class="card-title">
-                        <i class="material-icons left"></i> Supervision candidatures
-                    </span>
-                    <a href="statistiques.php">Statistiques et activités des recruteurs.</a>
-                   
-                </div>
-            </div>
-        </div>
-
-        <div class="col s12 m6">
-            <div class="card">
-                <div class="card-content">
-                    <span class="card-title">
-                        <i class="material-icons left"></i> Gestion des utilisateurs
-                    </span>
-                    <a href="register.php">Créer un compte.</a>
-                   
-                </div>
-            </div>
-        </div>
-
-        <div class="col s12 m6">
-            <div class="card">
-                <div class="card-content">
-                    <span class="card-title">
-                        <i class="material-icons left"></i> Agent intélligent
-                    </span>
-                    <a href="#">Paramétrer un agent intélligent pour évaluer les CV.</a>
-                   
-                </div>
-            </div>
+       <div class="col s12 m6">
+    <div class="card">
+        <div class="card-content">
+            <span class="card-title">
+                <i class="material-icons left" style="color:#3b82f6;">assignment</i>
+                Supervision candidatures
+            </span>
+            <a href="statistiques.php" style="color:#3b82f6;">Statistiques et activités des recruteurs.</a>
         </div>
     </div>
-    <p class="center" style="font-size: 26px;">Offres en cours!</p>
+</div>
+
+<div class="col s12 m6">
+    <div class="card">
+        <div class="card-content">
+            <span class="card-title">
+                <i class="material-icons left" style="color:#3b82f6;">group</i>
+                Gestion des utilisateurs
+            </span>
+            <a href="register.php" style="color:#3b82f6;">Créer un compte.</a>
+        </div>
+    </div>
+</div>
+
+<div class="col s12 m6">
+    <div class="card">
+        <div class="card-content">
+            <span class="card-title">
+                <i class="material-icons left" style="color:#3b82f6;">smart_toy</i>
+                Agent intelligent
+            </span>
+            <a href="#" style="color:#3b82f6;">Paramétrer un agent intelligent pour évaluer les CV.</a>
+        </div>
+    </div>
+</div>
+    </div>
+   <p class="center" style="font-size:26px;display:flex;align-items:center;justify-content:center;gap:8px;">
+    <i class="material-icons" style="color:#3b82f6;">work</i>
+    Offres en cours !
+</p>
+
      <?php if (count($offers) > 0) : ?>
 
         <table class="highlight responsive-table">
@@ -138,25 +136,34 @@ $compteur=0;
         <td><?= htmlspecialchars($offer['published_date']) ?></td>
         <td><?= htmlspecialchars($offer['expiration_date']) ?></td>
         <td>
-            <?php if ((int)$offer['already_applied'] > 0) : ?>
-                <button class="btn-small grey lighten-1" disabled>
-                    Déjà postulé
-                </button>
-            <?php else : ?>
-                 <a href="apply.php?id=<?= (int)$offer['id'] ?>"
-                   class="btn-small green"
-                   onclick="return confirm('Voulez-vous vraiment activer cette offre ?');">
-                    Activer
-                </a>
+    <?php if ((int)$offer['already_applied'] > 0) : ?>
+        <button class="btn-small" style="background:#cbd5f5;color:#1e293b;" disabled>
+            Déjà postulé
+        </button>
+    <?php else : ?>
 
+        <!-- ACTIVER (BLEU CLAIR) -->
+        <a href="apply.php?id=<?= (int)$offer['id'] ?>"
+           class="btn-small"
+           style="background:#3b82f6;color:#fff;border-radius:6px;"
+           onclick="return confirm('Voulez-vous vraiment activer cette offre ?');"
+           onmouseover="this.style.background='#60a5fa'"
+           onmouseout="this.style.background='#3b82f6'">
+            Activer
+        </a>
 
-                <a href="apply.php?id=<?= (int)$offer['id'] ?>"
-                   class="btn-small orange"
-                   onclick="return confirm('Voulez-vous vraiment desactiver cette offre ?');">
-                    Desactiver
-                </a>
-            <?php endif; ?>
-        </td>
+        <!-- DESACTIVER (BLEU FONCÉ) -->
+        <a href="apply.php?id=<?= (int)$offer['id'] ?>"
+           class="btn-small"
+           style="background:#0f3d91;color:#fff;border-radius:6px;margin-left:5px;"
+           onclick="return confirm('Voulez-vous vraiment désactiver cette offre ?');"
+           onmouseover="this.style.background='#020617'"
+           onmouseout="this.style.background='#0f3d91'">
+            Désactiver
+        </a>
+
+    <?php endif; ?>
+</td>
     </tr>
 <?php endforeach; ?>
 </tbody>
@@ -174,6 +181,10 @@ $compteur=0;
 
     <?php endif; ?>
 
+</div>
+
+<br><br><br><br>
+    <?php include '../footer.php'; ?>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>

@@ -76,6 +76,7 @@ $compteur=0;
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="assets/css/style.css">
     <link rel="icon" href="../assets/images/mon_logo.ico" type="image">
@@ -91,22 +92,12 @@ $compteur=0;
 
 </head>
 <body>
-
-<nav class="teal">
-    <div class="nav-wrapper container">
-        <span class="brand-logo">Admin</span>
-        <ul class="right">
-            <li><?= htmlspecialchars($_SESSION['full_name']) ?></li>
-            <li><a href="../logout.php"><i class="material-icons">logout</i></a></li>
-        </ul>
-    </div>
-</nav>
+<?php include '../headerRec.php'; ?>
 
 
 
 
-
-<div class="container" style="margin-top:40px;">
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
     <h4>Statistiques d'offres</h4>
      <div class="row">
 
@@ -262,23 +253,35 @@ $compteur=0;
                 <td><?= htmlspecialchars($offer['expiration_date']) ?></td>
                 <td><?= htmlspecialchars($offer['already_applied']) ?></td>
                 <td>
-                    <?php if ((int)$offer['already_applied'] > 0 && ((int)$offer['Expire'] == 0)) : ?>
-                        <a href="detailsOffre.php?tit=<?= htmlspecialchars($offer['title']) ?>" class="btn-small grey lighten-1" >
-                            En cours
-                        </a>
-                    <?php elseif ((int)$offer['Expire'] > 0 && (int)$offer['already_applied'] > 0) : ?>
-                        <a href="detailsOffre.php?tit=<?= htmlspecialchars($offer['title']) ?>"  class="btn-small yellow" >
-                            Expiré
-                        </a>
-                    <?php else : ?>
-                         <a href="detailsOffre.php?tit=<?= htmlspecialchars($offer['title']) ?>"
-                           class="btn-small green"
-                           onclick="return confirm('Voulez-vous vraiment activer cette offre ?');">
-                            En cours
-                        </a>
+    <?php if ((int)$offer['already_applied'] > 0 && ((int)$offer['Expire'] == 0)) : ?>
+        <!-- EN COURS (BLEU FONCÉ) -->
+        <a href="detailsOffre.php?tit=<?= htmlspecialchars($offer['title']) ?>"
+           class="btn-small"
+           style="background:#0f3d91;color:#fff;border-radius:6px;">
+            En cours
+        </a>
 
-                    <?php endif; ?>
-                </td>
+    <?php elseif ((int)$offer['Expire'] > 0 && (int)$offer['already_applied'] > 0) : ?>
+        <!-- EXPIRE (BLEU CLAIR) -->
+        <a href="detailsOffre.php?tit=<?= htmlspecialchars($offer['title']) ?>"
+           class="btn-small"
+           style="background:#3b82f6;color:#fff;border-radius:6px;">
+            Expiré
+        </a>
+
+    <?php else : ?>
+        <!-- EN COURS (BLEU FONCÉ + HOVER) -->
+        <a href="detailsOffre.php?tit=<?= htmlspecialchars($offer['title']) ?>"
+           class="btn-small"
+           style="background:#0f3d91;color:#fff;border-radius:6px;"
+           onclick="return confirm('Voulez-vous vraiment activer cette offre ?');"
+           onmouseover="this.style.background='#14b8a6'"
+           onmouseout="this.style.background='#0f3d91'">
+            En cours
+        </a>
+
+    <?php endif; ?>
+</td>
             </tr>
         <?php endforeach; ?>
         </tbody>
@@ -297,6 +300,12 @@ $compteur=0;
             <?php endif; ?>
 
     </div>
+</div>
+
+
+
+<br><br>
+    <?php include '../footer.php'; ?>
 </div>
 
  <script src="../Content/lib/jquery/jquery.min.js"></script>

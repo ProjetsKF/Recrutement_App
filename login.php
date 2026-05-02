@@ -217,7 +217,9 @@ body {
             <div class="card">
                 <div class="card-content">
 
-                    <span class="card-title center-align">Connexion</span>
+                    <span class="card-title center-align" style="color:#3b82f6;">
+                        Connexion
+                    </span>
 
                     <!-- MESSAGE -->
                     <?php if (!empty($message)) : ?>
@@ -260,18 +262,23 @@ body {
 
                         <!-- Bouton -->
                         <div class="center-align">
-                            <button class="btn waves-effect waves-light teal" type="submit">
+                            <button class="btn waves-effect waves-light" type="submit" style="background:#0f3d91;color:#fff;border-radius:6px;" onmouseover="this.style.background='#14b8a6'" onmouseout="this.style.background='#0f3d91'">
                                 Se connecter
-                                <i class="material-icons right">login</i>
+                                <i class="material-icons right" style="color:#fff;">login</i>
                             </button>
                         </div>
 
                     </form>
 
-                    <p class="center-align" style="margin-top:20px;">
-                        Pas encore de compte ?
-                        <a href="register.php">S’inscrire</a>
-                    </p>
+                   <p class="center-align" style="margin-top:20px;color:#e5e7eb;">
+                    Pas encore de compte ?
+                    <a href="register.php" 
+                       style="color:#3b82f6;font-weight:500;text-decoration:none;"
+                       onmouseover="this.style.color='#14b8a6'" 
+                       onmouseout="this.style.color='#3b82f6'">
+                        S’inscrire
+                    </a>
+                </p>
 
                 </div>
             </div>

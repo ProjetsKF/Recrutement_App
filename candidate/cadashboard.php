@@ -17,7 +17,7 @@ if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 3) {
     <!-- Materialize CSS -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
-
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <!-- Google Icons -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="icon" href="../assets/images/mon_logo.ico" type="image">
@@ -117,37 +117,10 @@ nav ul.right {
 <body>
 
 <!-- NAVBAR -->
-<nav class="teal">
-    <div class="nav-wrapper container">
-
-        <!-- Logo -->
-        <a href="#" class="brand-logo logo-container">
-            <img src="/Recrutement_App/assets/images/LOGO-PNG-1.png" alt="Logo">
-        </a>
-
-        <!-- Partie droite -->
-        <ul class="right">
-
-            <li>
-                <a href="#" class="user-info">
-                    <i class="material-icons">account_circle</i>
-                    <?= htmlspecialchars($_SESSION['full_name']) ?>
-                </a>
-            </li>
-
-            <li>
-                <a href="../logout.php">
-                    <i class="material-icons">logout</i>
-                </a>
-            </li>
-
-        </ul>
-
-    </div>
-</nav>
+<?php include '../headerCa.php'; ?>
 
 <!-- CONTENU -->
-<div class="container" style="margin-top:40px;">
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
 
     <h4>Tableau de bord – Candidat</h4>
 
@@ -158,14 +131,14 @@ nav ul.right {
             <div class="card">
                 <div class="card-content">
                     <span class="card-title">
-                        <i class="material-icons left">work</i>
+                        <i class="material-icons left" style="color:#0f3d91;">work</i>
                         Offres d’emploi
                     </span>
                     <p>Consulte les offres disponibles et postule.</p>
                 </div>
                 <div class="card-action">
-                    <a href="offers.php">Voir les offres</a>
-                </div>
+                <a href="offers.php" style="color:#3b82f6;font-weight:500;transition:0.3s;" onmouseover="this.style.color='#14b8a6'" onmouseout="this.style.color='#3b82f6'">Voir les offres</a>
+            </div>
             </div>
         </div>
 
@@ -174,20 +147,26 @@ nav ul.right {
             <div class="card">
                 <div class="card-content">
                     <span class="card-title">
-                        <i class="material-icons left">assignment</i>
+                        <i class="material-icons left" style="color:#0f3d91;">assignment</i>
                         Mes candidatures
                     </span>
                     <p>Suivi de tes candidatures envoyées.</p>
                 </div>
                 <div class="card-action">
-                    <a href="applications.php">Voir mes candidatures</a>
-                </div>
+                <a href="applications.php" style="color:#3b82f6;font-weight:500;transition:0.3s;" onmouseover="this.style.color='#14b8a6'" onmouseout="this.style.color='#3b82f6'">Voir mes candidatures</a>
+            </div>
             </div>
         </div>
 
     </div>
 
 </div>
+
+<br><br><br><br><br><br>
+<div class="my-footer">
+    <?php include '../footer.php'; ?>
+</div>
+
 
 <!-- Materialize JS -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>

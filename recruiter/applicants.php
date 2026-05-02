@@ -85,6 +85,7 @@ $applications = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="icon" href="../assets/images/mon_logo.ico" type="image/x-icon">
 
@@ -175,41 +176,39 @@ nav ul.right {
     }
 }
 
+/* TEXTE DES OPTIONS */
+.dropdown-content li > a,
+.dropdown-content li > span {
+    color: #0f3d91 !important;
+}
+
+/* OPTION SURVOLÉE */
+.dropdown-content li:hover {
+    background-color: #e0e7ff !important;
+}
+
+/* TEXTE SELECT (champ affiché) */
+.select-dropdown {
+    color: #0f3d91 !important;
+}
+
+/* LABEL */
+.input-field label {
+    color: #64748b !important;
+}
+
+.input-field label.active {
+    color: #3b82f6 !important;
+}
+
 </style>
 
 </head>
 <body>
 
-<nav class="teal">
-    <div class="nav-wrapper container">
+<?php include '../header.php'; ?>
 
-        <!-- Logo -->
-        <a href="redashboard.php" class="brand-logo logo-container">
-            <img src="/Recrutement_App/assets/images/LOGO-PNG-1.png" alt="Logo">
-        </a>
-
-        <!-- Partie droite -->
-        <ul class="right">
-
-            <li>
-                <a href="#" class="user-info">
-                    <i class="material-icons">account_circle</i>
-                    <?= htmlspecialchars($_SESSION['full_name']) ?>
-                </a>
-            </li>
-
-            <li>
-                <a href="../logout.php">
-                    <i class="material-icons">logout</i>
-                </a>
-            </li>
-
-        </ul>
-
-    </div>
-</nav>
-
-<div class="container" style="margin-top:40px;">
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
 
     <h4>Candidatures reçues</h4>
 
@@ -286,10 +285,17 @@ nav ul.right {
                         <?php endif; ?>
                         </td>
                         <td>
-                            <a href="application_view.php?id=<?= (int)$app['id'] ?>" 
-                               class="btn-small teal">
-                                Voir
-                            </a>
+                           <a href="application_view.php?id=<?= (int)$app['id'] ?>" 
+                       class="btn-small"
+                       style="
+                           background:#0f3d91;
+                           color:#fff;
+                           border-radius:6px;
+                       "
+                       onmouseover="this.style.background='#14b8a6'"
+                       onmouseout="this.style.background='#0f3d91'"  >
+                        Voir
+                    </a>
                         </td>
                     </tr>
 
@@ -299,24 +305,48 @@ nav ul.right {
 
         </table>
 
-         <div class="center-align" style="margin-top:30px;">
-                <ul class="pagination">
+        <div class="center-align" style="margin-top:30px;">
+    <ul class="pagination" style="display:inline-flex; gap:8px;">
 
-                    <?php for ($i = 1; $i <= $totalPages; $i++) : ?>
-                        <li class="<?= $i == $page ? 'active teal' : 'waves-effect' ?>">
-                            <a href="?page=<?= $i ?>"><?= $i ?></a>
-                        </li>
-                    <?php endfor; ?>
+        <?php for ($i = 1; $i <= $totalPages; $i++) : ?>
+            <li 
+                class="<?= $i == $page ? 'active' : 'waves-effect' ?>"
+                style="
+                    <?= $i == $page 
+                        ? 'background:#0f3d91;' 
+                        : 'background:#f1f5f9;' ?>
+                    border-radius:8px;
+                    min-width:40px;
+                    text-align:center;
+                "
+            >
+                <a href="?page=<?= $i ?>"
+                   style="
+                       color: <?= $i == $page ? '#ffffff' : '#0f3d91' ?>;
+                       display:block;
+                       padding:10px;
+                       font-weight:500;
+                   "
+                   onmouseover="this.parentNode.style.background='#14b8a6'; this.style.color='#fff';"
+                   onmouseout="this.parentNode.style.background='<?= $i == $page ? '#0f3d91' : '#f1f5f9' ?>'; this.style.color='<?= $i == $page ? '#fff' : '#0f3d91' ?>';"
+                >
+                    <?= $i ?>
+                </a>
+            </li>
+        <?php endfor; ?>
 
-                    <?php if ($page < $totalPages) : ?>
-                        <li class="waves-effect">
-                            <a href="?page=<?= $page + 1 ?>">Suivant →</a>
-                        </li>
-                    <?php endif; ?>
+        <?php if ($page < $totalPages) : ?>
+            <li style="background:#f1f5f9; border-radius:8px;">
+                <a href="?page=<?= $page + 1 ?>"
+                   style="color:#0f3d91; padding:10px; display:block;"
+                >
+                    →
+                </a>
+            </li>
+        <?php endif; ?>
 
-                </ul>
-            </div>
-
+    </ul>
+</div>
     <?php else : ?>
 
         <div class="card-panel yellow lighten-4">
@@ -327,6 +357,12 @@ nav ul.right {
 
     <?php endif; ?>
 
+</div>
+
+<br><br>
+
+<div class="my-footer">
+    <?php include '../footer.php'; ?>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>

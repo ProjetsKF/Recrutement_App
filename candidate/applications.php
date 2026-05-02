@@ -79,9 +79,10 @@ $applications = $stmt->fetchAll();
     <!-- Materialize CSS -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
-
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <!-- Google Icons -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <link rel="icon" href="../assets/images/mon_logo.ico" type="image">
 
     <!-- Ton CSS -->
     <link rel="stylesheet" href="../assets/css/style.css">
@@ -178,39 +179,15 @@ nav ul.right {
 <body>
 
 <!-- NAVBAR -->
-<nav class="teal">
-    <div class="nav-wrapper container">
-
-        <!-- Logo -->
-        <a href="cadashboard.php" class="brand-logo logo-container">
-            <img src="/Recrutement_App/assets/images/LOGO-PNG-1.png" alt="Logo">
-        </a>
-
-        <!-- Partie droite -->
-        <ul class="right">
-
-            <li>
-                <a href="#" class="user-info">
-                    <i class="material-icons">account_circle</i>
-                    <?= htmlspecialchars($_SESSION['full_name']) ?>
-                </a>
-            </li>
-
-            <li>
-                <a href="../logout.php">
-                    <i class="material-icons">logout</i>
-                </a>
-            </li>
-
-        </ul>
-
-    </div>
-</nav>
+<?php include '../headerCa.php'; ?>
 
 <!-- CONTENU -->
-<div class="container" style="margin-top:40px;">
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
 
-    <h4>Mes candidatures</h4>
+   <h4 style="display:flex;align-items:center;gap:10px;color:#3b82f6;">
+    <i class="material-icons">assignment</i>
+    Mes candidatures
+</h4>
 
     <?php if (count($applications) > 0) : ?>
 
@@ -262,11 +239,10 @@ nav ul.right {
 
     <!-- Envoyer -->
     <a href="submit_application.php?id=<?= (int)$app['id'] ?>"
-       class="green-text"
-       onclick="return confirm('Envoyer cette candidature ?');"
-       title="Envoyer">
-        <i class="material-icons">send</i>
-    </a>
+   onclick="return confirm('Envoyer cette candidature ?');"
+   title="Envoyer">
+    <i class="material-icons" style="color:#0f3d91;">send</i>
+</a>
 
     <!-- Supprimer -->
     <a href="delete_application.php?id=<?= (int)$app['id'] ?>"
@@ -295,19 +271,27 @@ nav ul.right {
         <div class="center-align" style="margin-top:30px;">
     <ul class="pagination">
 
-        <?php for ($i = 1; $i <= $totalPages; $i++) : ?>
-            <li class="<?= $i == $page ? 'active teal' : 'waves-effect' ?>">
-                <a href="?page=<?= $i ?>"><?= $i ?></a>
-            </li>
-        <?php endfor; ?>
+    <?php for ($i = 1; $i <= $totalPages; $i++) : ?>
+        <li class="<?= $i == $page ? 'active' : 'waves-effect' ?>"
+            style="<?= $i == $page ? 'background:#0f3d91;border-radius:6px;' : '' ?>">
+            
+            <a href="?page=<?= $i ?>"
+               style="<?= $i == $page ? 'color:#fff;' : 'color:#0f3d91;' ?>">
+               <?= $i ?>
+            </a>
 
-        <?php if ($page < $totalPages) : ?>
-            <li class="waves-effect">
-                <a href="?page=<?= $page + 1 ?>">Suivant →</a>
-            </li>
-        <?php endif; ?>
+        </li>
+    <?php endfor; ?>
 
-    </ul>
+    <?php if ($page < $totalPages) : ?>
+        <li class="waves-effect">
+            <a href="?page=<?= $page + 1 ?>" style="color:#0f3d91;">
+                Suivant →
+            </a>
+        </li>
+    <?php endif; ?>
+
+</ul>
 </div>
 
     <?php else : ?>
@@ -321,6 +305,11 @@ nav ul.right {
 
     <?php endif; ?>
 
+</div>
+
+<br><br>
+<div class="my-footer">
+    <?php include '../footer.php'; ?>
 </div>
 
 <!-- Materialize JS -->

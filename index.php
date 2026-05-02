@@ -95,10 +95,9 @@ video {
 
         <br><br>
 
-        <a href="login.php"
-           class="btn-large waves-effect waves-light teal">
+            <a href="login.php" class="btn-large waves-effect waves-light" style="background:#0f3d91;color:#fff;border-radius:6px;" onmouseover="this.style.background='#14b8a6'" onmouseout="this.style.background='#0f3d91'">
             Démarrer
-            <i class="material-icons right">arrow_forward</i>
+            <i class="material-icons right" style="color:#fff;">arrow_forward</i>
         </a>
     </div>
 </div>

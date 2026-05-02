@@ -115,6 +115,7 @@ try {
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="icon" href="assets/images/mon_logo.ico" type="image/x-icon">
     <link rel="icon" href="../assets/images/mon_logo.ico">
@@ -278,41 +279,14 @@ nav ul.right {
 </head>
 <body>
 
-<nav class="teal">
-    <div class="nav-wrapper container">
-
-        <!-- Logo -->
-        <a href="applicants.php" class="brand-logo logo-container">
-            <img src="/Recrutement_App/assets/images/LOGO-PNG-1.png" alt="Logo">
-        </a>
-
-        <!-- Partie droite -->
-        <ul class="right">
-
-            <li>
-                <a href="#" class="user-info">
-                    <i class="material-icons">account_circle</i>
-                    <?= htmlspecialchars($_SESSION['full_name']) ?>
-                </a>
-            </li>
-
-            <li>
-                <a href="../logout.php">
-                    <i class="material-icons">logout</i>
-                </a>
-            </li>
-
-        </ul>
-
-    </div>
-</nav>
+<?php include '../header.php'; ?>
 
 
-<div class="container"  style="margin-top:40px;">
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
 
 
-<button onclick="window.print()" class="btn green">
-    <i class="material-icons left">print</i>
+<button onclick="window.print()" class="btn" style="background:#0f3d91;color:#fff;border-radius:6px;" onmouseover="this.style.background='#14b8a6'" onmouseout="this.style.background='#0f3d91'">
+    <i class="material-icons left" style="color:#fff;">print</i>
     Imprimer
 </button>
 
@@ -386,7 +360,7 @@ nav ul.right {
 
         <tr>
             <th>
-                <i class="material-icons teal-text">person</i>
+                <i class="material-icons" style="color:#0f3d91;">person</i>
                 Candidat(e)
             </th>
             <td>
@@ -396,7 +370,7 @@ nav ul.right {
 
         <tr>
             <th>
-                <i class="material-icons teal-text">email</i>
+                <i class="material-icons" style="color:#0f3d91;">email</i>
                 Email
             </th>
             <td>
@@ -406,7 +380,7 @@ nav ul.right {
 
         <tr>
             <th>
-                <i class="material-icons teal-text">phone</i>
+                <i class="material-icons" style="color:#0f3d91;">phone</i>
                 Téléphone
             </th>
             <td>
@@ -416,7 +390,7 @@ nav ul.right {
 
         <tr>
             <th>
-                <i class="material-icons teal-text">work</i>
+                <i class="material-icons" style="color:#0f3d91;">work</i>
                 Offre
             </th>
             <td>
@@ -426,7 +400,7 @@ nav ul.right {
 
         <tr>
             <th>
-                <i class="material-icons teal-text">info</i>
+                <i class="material-icons" style="color:#0f3d91;">info</i>
                 Statut
             </th>
             <td>
@@ -442,7 +416,7 @@ nav ul.right {
 
         <tr>
             <th>
-                <i class="material-icons teal-text">event</i>
+                <i class="material-icons" style="color:#0f3d91;">event</i>
                 Date de candidature
             </th>
             <td>
@@ -455,7 +429,7 @@ nav ul.right {
 
         <tr>
             <th>
-                <i class="material-icons teal-text">analytics</i>
+                <i class="material-icons" style="color:#0f3d91;">analytics</i>
                Détails score IA 
             </th>
             <td>
@@ -466,7 +440,7 @@ nav ul.right {
 
         <tr>
             <th>
-                <i class="material-icons teal-text">psychology</i>
+                <i class="material-icons" style="color:#0f3d91;">psychology</i>
                 Compétences
             </th>
             <td>
@@ -478,7 +452,7 @@ nav ul.right {
 
         <tr>
             <th>
-                <i class="material-icons teal-text">work_history</i>
+                <i class="material-icons" style="color:#0f3d91;">work_history</i>
                 Expérience
             </th>
             <td>
@@ -490,7 +464,7 @@ nav ul.right {
 
         <tr>
             <th>
-                <i class="material-icons teal-text">school</i>
+                <i class="material-icons" style="color:#0f3d91;">school</i>
                 Éducation
             </th>
             <td>
@@ -581,20 +555,28 @@ function isCompleted($step, $current) {
 
         </div>
 
-        <button type="submit" class="btn teal" style="margin-left:20px;">
-            <i class="material-icons left">save</i>
+      <button  type="submit" class="btn" style=" background:#0f3d91;
+        color:#fff;
+        border-radius:6px;
+        margin-left:20px;
+            "
+            onmouseover="this.style.background='#14b8a6'"
+            onmouseout="this.style.background='#0f3d91'">
+            <i class="material-icons left" style="color:#fff;">save</i>
             Mettre à jour
         </button>
 
     </form>
 
+    </div>
+
+    </div>
 </div>
 
+<br><br>
 
-
-</div>
-
-
+<div class="my-footer">
+    <?php include '../footer.php'; ?>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>

@@ -61,6 +61,7 @@ if ($offer['user_id'] != $_SESSION['user_id']) {
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="icon" type="image/x-icon" href="../assets/images/mon_logo.ico">
 
@@ -185,42 +186,17 @@ nav ul.right {
 </head>
 <body>
 
-<nav class="teal">
-    <div class="nav-wrapper container">
+<?php include '../header.php'; ?>
 
-        <!-- Logo -->
-        <a href="redashboard.php" class="brand-logo logo-container">
-            <img src="/Recrutement_App/assets/images/LOGO-PNG-1.png" alt="Logo">
-        </a>
-
-        <!-- Partie droite -->
-        <ul class="right">
-
-            <li>
-                <a href="#" class="user-info">
-                    <i class="material-icons">account_circle</i>
-                    <?= htmlspecialchars($_SESSION['full_name']) ?>
-                </a>
-            </li>
-
-            <li>
-                <a href="../logout.php">
-                    <i class="material-icons">logout</i>
-                </a>
-            </li>
-
-        </ul>
-
-    </div>
-</nav>
-
-<div class="container" style="margin-top:40px;">
-
-    <h4>Détail de l'offre</h4>
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
+    <h4 style="display:flex;align-items:center;gap:10px;color:#3b82f6;">
+    <i class="material-icons">description</i>
+    Détail de l'offre
+</h4>
 
     <div class="right-align" style="margin-bottom: 20px;">
-        <button onclick="printOffer()" class="btn teal">
-            <i class="material-icons left">print</i>
+        <button onclick="printOffer()" class="btn" style="background:#0f3d91;color:#fff;border-radius:6px;" onmouseover="this.style.background='#14b8a6'" onmouseout="this.style.background='#0f3d91'">
+            <i class="material-icons left" style="color:#fff;">print</i>
             Imprimer
         </button>
     </div>
@@ -232,20 +208,20 @@ nav ul.right {
                 <tbody>
 
                     <tr>
-                        <th><i class="material-icons teal-text">business</i> Entreprise</th>
+                        <th><i class="material-icons" style="color:#0f3d91;">business</i> Entreprise</th>
                         <td><?= htmlspecialchars($offer['company_name']) ?></td>
                     </tr>
                     <tr>
-                        <th><i class="material-icons teal-text">badge</i> Type de contrat</th>
+                        <th><i class="material-icons" style="color:#0f3d91;">badge</i> Type de contrat</th>
                         <td><?= htmlspecialchars($offer['contract_type']) ?></td>
                     </tr>
 
                     <tr>
-                        <th><i class="material-icons teal-text">location_on</i> Lieu</th>
+                        <th><i class="material-icons" style="color:#0f3d91;">location_on</i> Lieu</th>
                         <td><?= htmlspecialchars($offer['location']) ?></td>
                     </tr>
                      <tr>
-                        <th><i class="material-icons teal-text">info</i> Statut</th>
+                        <th><i class="material-icons" style="color:#0f3d91;">info</i> Statut</th>
                         <td>
                             <span class="chip 
                                 <?= $offer['status'] === 'active' ? 'green lighten-3'
@@ -257,22 +233,22 @@ nav ul.right {
                     </tr>
 
                     <tr>
-                        <th><i class="material-icons teal-text">event</i> Date publication</th>
+                        <th><i class="material-icons" style="color:#0f3d91;">event</i> Date publication</th>
                         <td><?= htmlspecialchars($offer['published_date']) ?></td>
                     </tr>
 
                     <tr>
-                        <th><i class="material-icons teal-text">schedule</i> Date expiration</th>
+                        <th><i class="material-icons" style="color:#0f3d91;">schedule</i> Date expiration</th>
                         <td><?= htmlspecialchars($offer['expiration_date']) ?></td>
                     </tr>
 
                     <tr>
-                        <th><i class="material-icons teal-text">work</i> Titre</th>
+                        <th><i class="material-icons" style="color:#0f3d91;">work</i> Titre</th>
                         <td><?= htmlspecialchars($offer['title']) ?></td>
                     </tr>
 
                     <tr>
-                        <th><i class="material-icons teal-text">description</i> Description</th>
+                        <th><i class="material-icons" style="color:#0f3d91;">description</i> Description</th>
                         <td><?= nl2br(htmlspecialchars($offer['description'])) ?></td>
                     </tr>
 
@@ -282,6 +258,12 @@ nav ul.right {
         </div>
     </div>
 
+</div>
+
+<br><br>
+
+<div class="my-footer">
+    <?php include '../footer.php'; ?>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>

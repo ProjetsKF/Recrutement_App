@@ -49,23 +49,28 @@ $compteur=0;
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="icon" href="../assets/images/mon_logo.ico" type="image">
 </head>
 <body>
 
-<nav class="teal">
-    <div class="nav-wrapper container">
-        <a href="../candidate/cadashboard.php" class="brand-logo">Admin</a>
-        <ul class="right">
-            <li><?= htmlspecialchars($_SESSION['full_name']) ?></li>
-            <li><a href="../logout.php"><i class="material-icons">logout</i></a></li>
-        </ul>
-    </div>
-</nav>
+<?php include '../headerRec.php'; ?>
 
-<div class="container" style="margin-top:40px;">
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
+
+      <!-- Bouton retour -->
+    <div class="center-align" style="margin-bottom:15px;">
+        <a href="dashboard.php"
+           style="display:inline-flex;align-items:center;gap:6px;color:#0f3d91;font-weight:500;text-decoration:none;"
+           onmouseover="this.style.color='#14b8a6'"
+           onmouseout="this.style.color='#0f3d91'">
+            <i class="material-icons">arrow_back</i>
+            Retour au tableau de bord
+        </a>
+    </div>
+
     <h4>Offres disponibles</h4>
 
     <?php if (count($offers) > 0) : ?>
@@ -99,9 +104,8 @@ $compteur=0;
 </table>
 
 <div class="center-align" style="margin-top:10px">
-            <a href="nouvelle_Offre.php" class="btn waves-effect waves-light teal" type="submit">
-                Créer une nouvelle offre
-                <i class="material-icons right"></i>
+            <a href="nouvelle_Offre.php" class="btn waves-effect waves-light" style="background:#0f3d91;color:#fff;border-radius:6px;" onmouseover="this.style.background='#14b8a6'" onmouseout="this.style.background='#0f3d91'">
+                Créer une nouvelle offre <i class="material-icons right" style="color:#fff;">add</i>
             </a>
         </div>
 
@@ -117,6 +121,9 @@ $compteur=0;
     <?php endif; ?>
 </div>
 
+<br><br><br><br>
+    <?php include '../footer.php'; ?>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
 </body>
 </html>

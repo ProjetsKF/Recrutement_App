@@ -59,6 +59,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
     <link rel="icon" href="../assets/images/mon_logo.ico" type="image">
@@ -150,45 +151,54 @@ nav ul.right {
     }
 }
 
+/* INPUT + TEXTAREA */
+input:focus,
+textarea:focus {
+    border-bottom: 2px solid #3b82f6 !important;
+    box-shadow: 0 1px 0 0 #3b82f6 !important;
+}
+
+/* LABEL ACTIF */
+.input-field input:focus + label,
+.input-field textarea:focus + label {
+    color: #3b82f6 !important;
+}
+
+/* ETAT NORMAL (gris doux) */
+input,
+textarea {
+    border-bottom: 2px solid #cbd5f5 !important;
+}
+
+/* DATE INPUT (important) */
+input[type="date"]:focus {
+    border-bottom: 2px solid #3b82f6 !important;
+    box-shadow: 0 1px 0 0 #3b82f6 !important;
+}
+
+/* SUPPRIMER LE VERT MATERIALIZE */
+input.valid,
+textarea.valid,
+input.invalid,
+textarea.invalid {
+    border-bottom: 2px solid #3b82f6 !important;
+    box-shadow: 0 1px 0 0 #3b82f6 !important;
+}
+
 </style>
 
 
 </head>
 <body>
 
-<nav class="teal">
-    <div class="nav-wrapper container">
+<?php include '../header.php'; ?>
 
-        <!-- Logo -->
-        <a href="redashboard.php" class="brand-logo logo-container">
-            <img src="/Recrutement_App/assets/images/LOGO-PNG-1.png" alt="Logo">
-        </a>
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
 
-        <!-- Partie droite -->
-        <ul class="right">
-
-            <li>
-                <a href="#" class="user-info">
-                    <i class="material-icons">account_circle</i>
-                    <?= htmlspecialchars($_SESSION['full_name']) ?>
-                </a>
-            </li>
-
-            <li>
-                <a href="../logout.php">
-                    <i class="material-icons">logout</i>
-                </a>
-            </li>
-
-        </ul>
-
-    </div>
-</nav>
-
-
-<div class="container" style="margin-top:40px;">
-
-    <h4>Créer une offre d’emploi</h4>
+    <h4 style="display:flex;align-items:center;gap:10px;color:#3b82f6;">
+    <i class="material-icons">add</i>
+    Créer une offre d’emploi
+</h4>
 
     <!-- Message -->
     <?php if (!empty($message)) : ?>
@@ -240,14 +250,29 @@ nav ul.right {
         </div>
 
         <div class="center-align">
-            <button class="btn waves-effect waves-light teal" type="submit">
-                Publier l’offre
-                <i class="material-icons right">send</i>
-            </button>
+            <button 
+            class="btn waves-effect waves-light"
+            type="submit"
+            style="
+                background:#0f3d91;
+                border-radius:6px;
+            "
+            onmouseover="this.style.background='#14b8a6'"
+            onmouseout="this.style.background='#0f3d91'"
+        >
+            Publier l’offre
+            <i class="material-icons right">send</i>
+        </button>
         </div>
 
     </form>
 
+</div>
+
+<br><br>
+
+<div class="my-footer">
+    <?php include '../footer.php'; ?>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>

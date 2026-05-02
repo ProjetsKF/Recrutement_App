@@ -170,7 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <!-- Materialize CSS -->
     <link rel="stylesheet"
           href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
-
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <!-- Icons -->
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 
@@ -271,38 +271,12 @@ nav ul.right {
 <body>
 
 <!-- NAVBAR -->
-<nav class="teal">
-    <div class="nav-wrapper container">
-
-        <!-- Logo -->
-        <a href="offers.php" class="brand-logo logo-container">
-            <img src="/Recrutement_App/assets/images/LOGO-PNG-1.png" alt="Logo">
-        </a>
-
-        <!-- Partie droite -->
-        <ul class="right">
-
-            <li>
-                <a href="#" class="user-info">
-                <i class="material-icons">account_circle</i>
-                <span><?= htmlspecialchars($_SESSION['full_name']) ?></span>
-            </a>
-    </li>
-
-            <li>
-                <a href="../logout.php">
-                    <i class="material-icons">logout</i>
-                </a>
-            </li>
-
-        </ul>
-
-    </div>
-</nav>
+<?php include '../headerCa.php'; ?>
 
 
 <!-- CONTENU -->
-<div class="container" style="margin-top:40px; max-width:700px;">
+
+<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
 
     <h4>Soumettre ma candidature</h4>
 
@@ -390,6 +364,11 @@ nav ul.right {
 
 </div>
 
+</div>
+
+<br><br><br><br>
+<div class="my-footer">
+    <?php include '../footer.php'; ?>
 </div>
 
 <!-- Materialize JS -->
