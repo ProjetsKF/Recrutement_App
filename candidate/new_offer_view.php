@@ -168,15 +168,15 @@ nav ul.right {
     <!-- NAVBAR -->
 <?php include '../headerCa.php'; ?>
 
-<div class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
+<div id="print-area" class="container" style="margin-top:40px;background:#f1f5f9;padding:30px;border-radius:10px;">
 
     <h4>
-        <i class="material-icons teal-text left">work</i>
+        <i class="material-icons" style="color:#0f3d91;">work</i>
         <?= htmlspecialchars($offer['title']) ?>
     </h4>
 
     <h6 class="grey-text" style="margin-left:35px;">
-        <i class="material-icons left">business</i>
+        <i class="material-icons " style="color:#0f3d91;">business</i>
         <?= htmlspecialchars($offer['company_name']) ?>
     </h6>
 
@@ -185,28 +185,27 @@ nav ul.right {
 
         <!-- Contrat -->
         <div style="display:flex; align-items:center; margin-bottom:12px;">
-            <i class="material-icons teal-text" style="margin-right:10px;">assignment</i>
+            <i class="material-icons" style="margin-right:10px;color:#0f3d91;">assignment</i>
             <strong style="margin-right:5px;">Contrat :</strong>
             <?= htmlspecialchars($offer['contract_type']) ?>
         </div>
 
-        <!-- Lieu -->
-        <div style="display:flex; align-items:center; margin-bottom:12px;">
-            <i class="material-icons teal-text" style="margin-right:10px;">location_on</i>
+        <div style="display:flex;align-items:center;margin-bottom:12px;">
+            <i class="material-icons" style="margin-right:10px;color:#0f3d91;">location_on</i>
             <strong style="margin-right:5px;">Lieu :</strong>
             <?= htmlspecialchars($offer['location']) ?>
         </div>
 
         <!-- Publication -->
         <div style="display:flex; align-items:center; margin-bottom:12px;">
-            <i class="material-icons teal-text" style="margin-right:10px;">event</i>
+            <i class="material-icons" style="margin-right:10px;color:#0f3d91;">event</i>
             <strong style="margin-right:5px;">Publié le :</strong>
             <?= htmlspecialchars($offer['published_date']) ?>
         </div>
 
         <!-- Expiration -->
         <div style="display:flex; align-items:center; margin-bottom:20px;">
-            <i class="material-icons teal-text" style="margin-right:10px;">schedule</i>
+            <i class="material-icons" style="margin-right:10px;color:#0f3d91;">schedule</i>
             <strong style="margin-right:5px;">Expiration :</strong>
             <?= htmlspecialchars($offer['expiration_date']) ?>
         </div>
@@ -215,7 +214,7 @@ nav ul.right {
 
         <!-- Description -->
         <div style="margin-bottom:10px; display:flex; align-items:center;">
-            <i class="material-icons teal-text" style="margin-right:10px;">description</i>
+            <i class="material-icons " style="margin-right:10px;color:#0f3d91;">description</i>
             <strong>Description du poste</strong>
         </div>
 
@@ -228,17 +227,12 @@ nav ul.right {
 
 
     <a href="offers.php" class="btn grey">
-        <i class="material-icons left">arrow_back</i>
+        <i class="material-icons left" style="color:#0f3d91;">arrow_back</i>
         Retour
     </a>
     <br>
 
-    <div class="right-align" style="margin-bottom:20px;">
-    <button onclick="printOffer()" class="btn teal">
-        <i class="material-icons left">print</i>
-        Imprimer
-    </button>
-</div>
+   <div class="right-align" style="margin-bottom:20px;"><button onclick="printOffer()" class="btn waves-effect waves-light" style="background:#0f3d91;color:#fff;border-radius:6px;" onmouseover="this.style.background='#14b8a6'" onmouseout="this.style.background='#0f3d91'"><i class="material-icons left" style="color:#fff;">print</i>Imprimer</button></div>
 
 </div>
 

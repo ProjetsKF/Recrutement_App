@@ -1,0 +1,50 @@
+config/groq.php
+/tools/xpdf-tools-win-4.06/
+
+# Configuration locale et secrets
+/config/ai.php
+/config/database.php
+/config/*.local.php
+/config/secrets.php
+/config/credentials.php
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Documents des candidats, y compris les sous-dossiers
+/uploads/**
+!/uploads/**/
+!/uploads/**/.htaccess
+!/uploads/**/index.php
+!/uploads/**/index.html
+!/uploads/**/.gitkeep
+
+# Tests locaux des fournisseurs IA
+/test_gemini.php
+/test_groq.php
+/test_openai.php
+
+# Journaux, fichiers temporaires et sauvegardes
+*.log
+error_log
+/logs/
+/tmp/
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# Outils locaux et fichiers système
+/tools/xpdf-tools-win-*/
+/.idea/
+/.vscode/
+Thumbs.db
+.DS_Store

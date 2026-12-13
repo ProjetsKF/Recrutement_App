@@ -54,6 +54,33 @@ if ($application['user_id'] != $_SESSION['user_id']) {
     exit;
 }
 
+/* ================= MISE A JOUR STATUT ================= */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['new_status'])) {
+
+    $new_status = trim($_POST['new_status']);
+
+    $allowed = ['submitted', 'reviewing', 'accepted', 'rejected'];
+
+    if (in_array($new_status, $allowed)) {
+
+        $sqlUpdate = "UPDATE job_applications
+                      SET status = :status
+                      WHERE id = :id";
+
+        $stmtUpdate = $pdo->prepare($sqlUpdate);
+
+        $stmtUpdate->execute([
+            ':status' => $new_status,
+            ':id' => $application_id
+        ]);
+
+        $success_message = "Statut mis à jour avec succès.";
+
+        header("Location: application_view.php?id=".$application_id);
+        exit;
+    }
+}
+
 /* ================= DOCUMENTS ================= */
 $sqlDocs = "SELECT document_type, file_path 
             FROM documents 

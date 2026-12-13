@@ -1,161 +1,519 @@
 <?php
 session_start();
 require_once '../config/database.php';
+require_once '../services/AIEvaluationService.php';
 
-/* Accès réservé CANDIDAT */
-if (!isset($_SESSION['user_id']) || $_SESSION['role_id'] != 3) {
+function candidateGenerateSecureToken($length)
+{
+    if (!function_exists('openssl_random_pseudo_bytes')) {
+        throw new RuntimeException('secure_random_unavailable');
+    }
+
+    $strong = false;
+    $bytes = openssl_random_pseudo_bytes($length, $strong);
+
+    if ($bytes === false || !$strong) {
+        throw new RuntimeException('secure_random_failed');
+    }
+
+    return bin2hex($bytes);
+}
+
+function candidateUploadErrorMessage($errorCode, $label, $required)
+{
+    if ($errorCode === UPLOAD_ERR_NO_FILE) {
+        return $required ? 'Le ' . $label . ' est obligatoire.' : '';
+    }
+
+    if ($errorCode === UPLOAD_ERR_INI_SIZE
+        || $errorCode === UPLOAD_ERR_FORM_SIZE
+    ) {
+        return 'Le fichier ' . $label . ' dépasse la taille maximale autorisée.';
+    }
+
+    if ($errorCode === UPLOAD_ERR_PARTIAL) {
+        return 'Le téléversement du fichier ' . $label . ' est incomplet.';
+    }
+
+    return 'Le téléversement du fichier ' . $label . ' a échoué.';
+}
+
+function candidateValidatePdfUpload($file, $label, $required, $maxSize)
+{
+    if (!is_array($file) || !isset($file['error'])) {
+        if ($required) {
+            throw new InvalidArgumentException('Le ' . $label . ' est obligatoire.');
+        }
+
+        return null;
+    }
+
+    $errorCode = (int) $file['error'];
+
+    if ($errorCode === UPLOAD_ERR_NO_FILE && !$required) {
+        return null;
+    }
+
+    if ($errorCode !== UPLOAD_ERR_OK) {
+        throw new InvalidArgumentException(
+            candidateUploadErrorMessage($errorCode, $label, $required)
+        );
+    }
+
+    if (!isset($file['tmp_name'])
+        || !is_string($file['tmp_name'])
+        || !is_uploaded_file($file['tmp_name'])
+    ) {
+        throw new InvalidArgumentException(
+            'Le téléversement du fichier ' . $label . ' est invalide.'
+        );
+    }
+
+    $size = filesize($file['tmp_name']);
+
+    if ($size === false || $size <= 0 || $size > $maxSize) {
+        throw new InvalidArgumentException(
+            'Le fichier ' . $label . ' doit être un PDF non vide de moins de 2 Mo.'
+        );
+    }
+
+    $originalName = isset($file['name']) ? (string) $file['name'] : '';
+    $extension = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+
+    if ($extension !== 'pdf') {
+        throw new InvalidArgumentException(
+            'Le fichier ' . $label . ' doit avoir l\'extension PDF.'
+        );
+    }
+
+    if (!extension_loaded('fileinfo') || !function_exists('finfo_open')) {
+        error_log('[apply_documents] FILEINFO_UNAVAILABLE');
+        throw new RuntimeException('fileinfo_unavailable');
+    }
+
+    $fileInfo = finfo_open(FILEINFO_MIME_TYPE);
+
+    if ($fileInfo === false) {
+        error_log('[apply_documents] FILEINFO_UNAVAILABLE');
+        throw new RuntimeException('fileinfo_unavailable');
+    }
+
+    $mimeType = finfo_file($fileInfo, $file['tmp_name']);
+    finfo_close($fileInfo);
+
+    if ($mimeType !== 'application/pdf') {
+        throw new InvalidArgumentException(
+            'Le fichier ' . $label . ' n\'est pas un PDF valide.'
+        );
+    }
+
+    $handle = fopen($file['tmp_name'], 'rb');
+    $signature = $handle !== false ? fread($handle, 5) : false;
+
+    if ($handle !== false) {
+        fclose($handle);
+    }
+
+    if ($signature !== '%PDF-') {
+        throw new InvalidArgumentException(
+            'Le fichier ' . $label . ' n\'est pas un PDF valide.'
+        );
+    }
+
+    return array(
+        'tmp_name' => $file['tmp_name']
+    );
+}
+
+function candidateCleanupFiles($paths)
+{
+    foreach ($paths as $path) {
+        if (is_string($path) && is_file($path) && !@unlink($path)) {
+            error_log('[apply_documents] FILE_CLEANUP_FAILED');
+        }
+    }
+}
+
+function candidateRestoreSubmissionFiles($installedPaths, $backupPaths, $stagedPaths)
+{
+    candidateCleanupFiles($installedPaths);
+
+    foreach ($backupPaths as $finalPath => $backupPath) {
+        if (is_file($backupPath) && !@rename($backupPath, $finalPath)) {
+            error_log('[apply_documents] FILE_RESTORE_FAILED');
+        }
+    }
+
+    candidateCleanupFiles($stagedPaths);
+}
+
+if (!isset($_SESSION['user_id'])
+    || !isset($_SESSION['role_id'])
+    || (int) $_SESSION['role_id'] !== 3
+) {
     header('Location: ../login.php');
     exit;
 }
 
-/* Vérifier l’ID de la candidature */
-$application_id = isset($_GET['application_id']) ? (int)$_GET['application_id'] : 0;
+$applicationIdRaw = isset($_GET['application_id'])
+    ? $_GET['application_id']
+    : '';
+$applicationId = filter_var(
+    $applicationIdRaw,
+    FILTER_VALIDATE_INT,
+    array(
+        'options' => array(
+            'min_range' => 1
+        )
+    )
+);
 
-if ($application_id <= 0) {
+if ($applicationId === false) {
     header('Location: offers.php');
     exit;
 }
 
-/* Vérifier que la candidature appartient au candidat */
+$applicationId = (int) $applicationId;
+$userId = (int) $_SESSION['user_id'];
+
 $sqlCheck = "SELECT ja.id
-             FROM job_applications ja
-             JOIN candidates c ON c.id = ja.candidate_id
+             FROM job_applications AS ja
+             INNER JOIN candidates AS c ON c.id = ja.candidate_id
              WHERE ja.id = :application_id
                AND c.user_id = :user_id
                AND ja.status = 'draft'
              LIMIT 1";
 
-$stmtCheck = $pdo->prepare($sqlCheck);
-$stmtCheck->execute([
-    ':application_id' => $application_id,
-    ':user_id' => $_SESSION['user_id']
-]);
+try {
+    $stmtCheck = $pdo->prepare($sqlCheck);
+    $stmtCheck->bindValue(':application_id', $applicationId, PDO::PARAM_INT);
+    $stmtCheck->bindValue(':user_id', $userId, PDO::PARAM_INT);
+    $stmtCheck->execute();
+    $applicationExists = (bool) $stmtCheck->fetchColumn();
+} catch (PDOException $e) {
+    error_log('[apply_documents] DATABASE_ERROR');
+    http_response_code(500);
+    exit('Une erreur interne est survenue.');
+}
 
-if (!$stmtCheck->fetch()) {
+if (!$applicationExists) {
     header('Location: applications.php');
     exit;
 }
 
-$error = '';
-
-/* ================= FONCTION IA ================= */
-function generateAIScore() {
-
-    $skills_score = rand(50, 100);
-    $experience_score = rand(40, 100);
-    $education_score = rand(30, 100);
-
-    $score = ($skills_score * 0.5) + ($experience_score * 0.3) + ($education_score * 0.2);
-
-    return [
-        'score' => round($score, 2),
-        'skills_score' => $skills_score,
-        'experience_score' => $experience_score,
-        'education_score' => $education_score
-    ];
+if (!isset($_SESSION['apply_documents_csrf'])
+    || !is_string($_SESSION['apply_documents_csrf'])
+    || $_SESSION['apply_documents_csrf'] === ''
+) {
+    try {
+        $_SESSION['apply_documents_csrf'] = candidateGenerateSecureToken(32);
+    } catch (Exception $e) {
+        error_log('[apply_documents] CSRF_TOKEN_GENERATION_FAILED');
+        http_response_code(500);
+        exit('Une erreur interne est survenue.');
+    }
 }
 
-/* ================= TRAITEMENT FORMULAIRE ================= */
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$error = '';
+$requestMethod = isset($_SERVER['REQUEST_METHOD'])
+    ? $_SERVER['REQUEST_METHOD']
+    : 'GET';
 
-    $uploadDir = "../uploads/applications/" . $application_id . "/";
+if ($requestMethod === 'POST') {
+    $isEmptyOversizedRequest = empty($_POST)
+        && empty($_FILES)
+        && isset($_SERVER['CONTENT_LENGTH'])
+        && (int) $_SERVER['CONTENT_LENGTH'] > 0;
 
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0755, true);
-    }
-
-    $allowedTypes = ['application/pdf'];
-    $maxSize = 2 * 1024 * 1024;
-
-    /* SUPPRIMER anciens documents */
-    $pdo->prepare("DELETE FROM documents WHERE job_application_id = :id")
-        ->execute([':id' => $application_id]);
-
-    /* ================= CV ================= */
-    if (!isset($_FILES['cv']) || $_FILES['cv']['error'] !== 0) {
-        $error = "Le CV est obligatoire.";
-    } elseif (!in_array($_FILES['cv']['type'], $allowedTypes) ||
-              $_FILES['cv']['size'] > $maxSize) {
-        $error = "Le CV doit être un PDF de moins de 2 Mo.";
+    if ($isEmptyOversizedRequest) {
+        $error = 'Les fichiers envoyés dépassent la taille maximale autorisée.';
+    } elseif (!isset($_POST['csrf_token'])
+        || !is_string($_POST['csrf_token'])
+        || !hash_equals($_SESSION['apply_documents_csrf'], $_POST['csrf_token'])
+    ) {
+        $error = 'La requête est invalide ou a expiré. Veuillez réessayer.';
     } else {
-
-        $cvPath = $uploadDir . 'cv.pdf';
-        move_uploaded_file($_FILES['cv']['tmp_name'], $cvPath);
-
-        $sqlCV = "INSERT INTO documents
-                  (job_application_id, document_type, file_path, created)
-                  VALUES
-                  (:application_id, 'cv', :file_path, NOW())";
-
-        $stmtCV = $pdo->prepare($sqlCV);
-        $stmtCV->execute([
-            ':application_id' => $application_id,
-            ':file_path' => $cvPath
-        ]);
-    }
-
-    /* Vérifier erreur upload global */
-    if (empty($_POST) && empty($_FILES)) {
-        $error = "Le fichier est trop volumineux. Taille maximale autorisée : 2 Mo.";
-    }
-
-    /* ================= LETTRE ================= */
-    if (!$error && isset($_FILES['letter']) && $_FILES['letter']['error'] === 0) {
-
-        if (in_array($_FILES['letter']['type'], $allowedTypes) &&
-            $_FILES['letter']['size'] <= $maxSize) {
-
-            $letterPath = $uploadDir . 'letter.pdf';
-            move_uploaded_file($_FILES['letter']['tmp_name'], $letterPath);
-
-            $sqlLetter = "INSERT INTO documents
-                          (job_application_id, document_type, file_path, created)
-                          VALUES
-                          (:application_id, 'letter', :file_path, NOW())";
-
-            $stmtLetter = $pdo->prepare($sqlLetter);
-            $stmtLetter->execute([
-                ':application_id' => $application_id,
-                ':file_path' => $letterPath
-            ]);
-        }
-    }
-
-    /* ================= FINALISATION + IA ================= */
-    if (!$error) {
-
-        $ai = generateAIScore();
+        $maxSize = 2 * 1024 * 1024;
+        $stagedPaths = array();
+        $installedPaths = array();
+        $backupPaths = array();
+        $pdoTransactionStarted = false;
 
         try {
-            $sqlAI = "INSERT INTO evaluations 
-                      (job_application_id, score, skills_score, experience_score, education_score)
-                      VALUES (:id, :score, :skills, :exp, :edu)";
+            $cvUpload = candidateValidatePdfUpload(
+                isset($_FILES['cv']) ? $_FILES['cv'] : null,
+                'CV',
+                true,
+                $maxSize
+            );
+            $letterUpload = candidateValidatePdfUpload(
+                isset($_FILES['letter']) ? $_FILES['letter'] : null,
+                'lettre de motivation',
+                false,
+                $maxSize
+            );
 
-            $stmtAI = $pdo->prepare($sqlAI);
-            $stmtAI->execute([
-                ':id' => $application_id,
-                ':score' => $ai['score'],
-                ':skills' => $ai['skills_score'],
-                ':exp' => $ai['experience_score'],
-                ':edu' => $ai['education_score']
-            ]);
+            $uploadDir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads'
+                . DIRECTORY_SEPARATOR . 'applications'
+                . DIRECTORY_SEPARATOR . $applicationId
+                . DIRECTORY_SEPARATOR;
+            $storedDir = '../uploads/applications/' . $applicationId . '/';
 
-        } catch (PDOException $e) {
-            // éviter crash si problème DB
+            if (!is_dir($uploadDir)
+                && !mkdir($uploadDir, 0755, true)
+                && !is_dir($uploadDir)
+            ) {
+                throw new RuntimeException('upload_directory_creation_failed');
+            }
+
+            if (!is_writable($uploadDir)) {
+                throw new RuntimeException('upload_directory_not_writable');
+            }
+
+            $fileToken = candidateGenerateSecureToken(16);
+            $uploadsToStage = array(
+                'cv' => $cvUpload
+            );
+
+            if ($letterUpload !== null) {
+                $uploadsToStage['letter'] = $letterUpload;
+            }
+
+            $stagedByType = array();
+
+            foreach ($uploadsToStage as $documentType => $upload) {
+                $stagedPath = $uploadDir . '.' . $documentType
+                    . '.new_' . $fileToken . '.pdf';
+
+                if (!move_uploaded_file($upload['tmp_name'], $stagedPath)) {
+                    throw new RuntimeException('uploaded_file_move_failed');
+                }
+
+                $stagedPaths[] = $stagedPath;
+                $stagedByType[$documentType] = $stagedPath;
+            }
+
+            $aiEvaluation = null;
+
+            try {
+                $aiEvaluation = evaluateApplicationWithAI(
+                    $pdo,
+                    $applicationId,
+                    $stagedByType['cv']
+                );
+            } catch (Exception $e) {
+                error_log('[apply_documents] AI_EVALUATION_UNAVAILABLE');
+            }
+
+            $documentsToWrite = array();
+
+            foreach ($stagedByType as $documentType => $stagedPath) {
+                $finalPath = $uploadDir . $documentType . '.pdf';
+
+                if (is_file($finalPath)) {
+                    $backupPath = $uploadDir . '.' . $documentType
+                        . '.backup_' . $fileToken . '.pdf';
+
+                    if (!rename($finalPath, $backupPath)) {
+                        throw new RuntimeException('existing_file_backup_failed');
+                    }
+
+                    $backupPaths[$finalPath] = $backupPath;
+                }
+
+                if (!rename($stagedPath, $finalPath)) {
+                    throw new RuntimeException('final_file_install_failed');
+                }
+
+                $installedPaths[] = $finalPath;
+                $documentsToWrite[$documentType] = array(
+                    'file_path' => $storedDir . $documentType . '.pdf'
+                );
+            }
+
+            $pdo->beginTransaction();
+            $pdoTransactionStarted = true;
+
+            $lockSql = "SELECT ja.id
+                        FROM job_applications AS ja
+                        INNER JOIN candidates AS c ON c.id = ja.candidate_id
+                        WHERE ja.id = :application_id
+                          AND c.user_id = :user_id
+                          AND ja.status = 'draft'
+                        LIMIT 1
+                        FOR UPDATE";
+            $lockStmt = $pdo->prepare($lockSql);
+            $lockStmt->bindValue(':application_id', $applicationId, PDO::PARAM_INT);
+            $lockStmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+            $lockStmt->execute();
+
+            if (!$lockStmt->fetchColumn()) {
+                throw new RuntimeException('application_not_available');
+            }
+
+            $documentSelect = $pdo->prepare(
+                "SELECT id
+                 FROM documents
+                 WHERE job_application_id = :application_id
+                   AND document_type = :document_type
+                 ORDER BY id ASC
+                 FOR UPDATE"
+            );
+            $documentUpdate = $pdo->prepare(
+                "UPDATE documents
+                 SET file_path = :file_path
+                 WHERE id = :id"
+            );
+            $documentInsert = $pdo->prepare(
+                "INSERT INTO documents
+                 (job_application_id, document_type, file_path, created)
+                 VALUES
+                 (:application_id, :document_type, :file_path, NOW())"
+            );
+            $documentDelete = $pdo->prepare(
+                "DELETE FROM documents WHERE id = :id"
+            );
+
+            foreach ($documentsToWrite as $documentType => $documentData) {
+                $documentSelect->execute(array(
+                    ':application_id' => $applicationId,
+                    ':document_type' => $documentType
+                ));
+                $documentIds = $documentSelect->fetchAll(PDO::FETCH_COLUMN);
+
+                if (!empty($documentIds)) {
+                    $documentUpdate->execute(array(
+                        ':file_path' => $documentData['file_path'],
+                        ':id' => (int) $documentIds[0]
+                    ));
+
+                    for ($index = 1; $index < count($documentIds); $index++) {
+                        $documentDelete->execute(array(
+                            ':id' => (int) $documentIds[$index]
+                        ));
+                    }
+                } else {
+                    $documentInsert->execute(array(
+                        ':application_id' => $applicationId,
+                        ':document_type' => $documentType,
+                        ':file_path' => $documentData['file_path']
+                    ));
+                }
+            }
+
+            if ($aiEvaluation !== null) {
+                $evaluationSelect = $pdo->prepare(
+                    "SELECT id
+                     FROM evaluations
+                     WHERE job_application_id = :application_id
+                     ORDER BY id ASC
+                     FOR UPDATE"
+                );
+                $evaluationSelect->bindValue(
+                    ':application_id',
+                    $applicationId,
+                    PDO::PARAM_INT
+                );
+                $evaluationSelect->execute();
+                $evaluationIds = $evaluationSelect->fetchAll(PDO::FETCH_COLUMN);
+
+                $evaluationParams = array(
+                    ':application_id' => $applicationId,
+                    ':score' => $aiEvaluation['score'],
+                    ':skills_score' => $aiEvaluation['skills_score'],
+                    ':experience_score' => $aiEvaluation['experience_score'],
+                    ':education_score' => $aiEvaluation['education_score']
+                );
+
+                if (!empty($evaluationIds)) {
+                    $evaluationUpdate = $pdo->prepare(
+                        "UPDATE evaluations
+                         SET score = :score,
+                             skills_score = :skills_score,
+                             experience_score = :experience_score,
+                             education_score = :education_score
+                         WHERE id = :evaluation_id"
+                    );
+                    $evaluationUpdate->execute(array(
+                        ':score' => $evaluationParams[':score'],
+                        ':skills_score' => $evaluationParams[':skills_score'],
+                        ':experience_score' => $evaluationParams[':experience_score'],
+                        ':education_score' => $evaluationParams[':education_score'],
+                        ':evaluation_id' => (int) $evaluationIds[0]
+                    ));
+
+                    if (count($evaluationIds) > 1) {
+                        $evaluationDelete = $pdo->prepare(
+                            "DELETE FROM evaluations WHERE id = :id"
+                        );
+
+                        for ($index = 1; $index < count($evaluationIds); $index++) {
+                            $evaluationDelete->execute(array(
+                                ':id' => (int) $evaluationIds[$index]
+                            ));
+                        }
+                    }
+                } else {
+                    $evaluationInsert = $pdo->prepare(
+                        "INSERT INTO evaluations
+                         (job_application_id, score, skills_score,
+                          experience_score, education_score, created_at)
+                         VALUES
+                         (:application_id, :score, :skills_score,
+                          :experience_score, :education_score, NOW())"
+                    );
+                    $evaluationInsert->execute($evaluationParams);
+                }
+            }
+
+            $statusUpdate = $pdo->prepare(
+                "UPDATE job_applications
+                 SET status = 'submitted', applied_at = NOW()
+                 WHERE id = :application_id
+                   AND status = 'draft'"
+            );
+            $statusUpdate->bindValue(
+                ':application_id',
+                $applicationId,
+                PDO::PARAM_INT
+            );
+            $statusUpdate->execute();
+
+            if ($statusUpdate->rowCount() !== 1) {
+                throw new RuntimeException('application_status_update_failed');
+            }
+
+            $pdo->commit();
+            $pdoTransactionStarted = false;
+            candidateCleanupFiles(array_values($backupPaths));
+            unset($_SESSION['apply_documents_csrf']);
+
+            header('Location: applications.php');
+            exit;
+        } catch (InvalidArgumentException $e) {
+            if ($pdoTransactionStarted && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            candidateRestoreSubmissionFiles(
+                $installedPaths,
+                $backupPaths,
+                $stagedPaths
+            );
+            $error = $e->getMessage();
+        } catch (Exception $e) {
+            if ($pdoTransactionStarted && $pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+
+            candidateRestoreSubmissionFiles(
+                $installedPaths,
+                $backupPaths,
+                $stagedPaths
+            );
+            error_log('[apply_documents] SUBMISSION_PROCESSING_FAILED');
+            $error = 'La candidature n\'a pas pu être soumise. Veuillez réessayer.';
         }
-
-        /* Mise à jour statut */
-        $sqlUpdate = "UPDATE job_applications
-                      SET status = 'submitted', applied_at = NOW()
-                      WHERE id = :id";
-
-        $stmtUpdate = $pdo->prepare($sqlUpdate);
-        $stmtUpdate->execute([
-            ':id' => $application_id
-        ]);
-
-        header('Location: applications.php');
-        exit;
     }
 }
 ?>
@@ -295,7 +653,7 @@ nav ul.right {
         <!-- Partie gauche -->
         <div style="display:flex; align-items:center; gap:10px;">
             <i class="material-icons">error_outline</i>
-            <span><?= htmlspecialchars($error) ?></span>
+            <span><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></span>
         </div>
 
         <!-- Bouton fermer -->
@@ -308,6 +666,7 @@ nav ul.right {
 
     <!-- FORMULAIRE -->
     <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['apply_documents_csrf'], ENT_QUOTES, 'UTF-8'); ?>">
 
         <!-- CV -->
         <div class="file-field input-field">

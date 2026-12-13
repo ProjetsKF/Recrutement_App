@@ -280,7 +280,7 @@ nav ul.right {
 
                         <?php else: ?>
 
-                            <span class="grey-text">N/A</span>
+                            <span class="grey-text">Analyse IA non disponible</span>
 
                         <?php endif; ?>
                         </td>

@@ -236,7 +236,7 @@ body {
 
 <div class="container">
 
-<br><br><br><br>
+<br><br><br>
     <div class="row">
         <div class="col s12 m8 offset-m2 l6 offset-l3">
 
@@ -338,6 +338,19 @@ body {
                                 Se connecter
                             </a>
                                 </div>
+
+                            <a href="auth/google_login.php"
+                           style="display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:8px;color:#fff;text-decoration:none;font-size:16px;font-weight:500;backdrop-filter:blur(10px);transition:0.3s;"
+                           onmouseover="this.style.background='rgba(255,255,255,0.15)'"
+                           onmouseout="this.style.background='rgba(255,255,255,0.08)'">
+
+                            <img src="https://developers.google.com/identity/images/g-logo.png"
+                                 alt="Google"
+                                 style="width:22px;height:22px;">
+
+                            Continuer avec Google
+
+                        </a>
 
                         </div>
 
